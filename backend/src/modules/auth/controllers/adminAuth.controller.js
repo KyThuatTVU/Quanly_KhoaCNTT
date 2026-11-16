@@ -19,6 +19,12 @@ export function getGoogleCallbackUrl(req) {
 
 export function getFrontendUrl(req, path) {
   if (isLocalRequest(req)) {
+    if (path === '/admin-login') {
+      return config.frontend.adminLogin;
+    }
+    if (path === '/admin/' || path === '/admin') {
+      return config.frontend.adminDashboard;
+    }
     return `http://localhost:5500${path}`;
   }
 

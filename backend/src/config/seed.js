@@ -29,7 +29,8 @@ const seed = async () => {
     // 2. Seed tai_khoan_admin_google
     await connection.query(`
       INSERT INTO tai_khoan_admin_google (id, google_id, email, ho_ten, avatar_url, quyen_han, trang_thai) VALUES 
-      (1, '111111111111111111111', 'lamnn@tvu.edu.vn', 'TS. Nguyễn Nhứt Lam', 'assets/images/deans/lamnn.jpg', 'SUPER_ADMIN', 1)
+      (1, '111111111111111111111', 'lamnn@tvu.edu.vn', 'TS. Nguyễn Nhứt Lam', 'assets/images/deans/lamnn.jpg', 'SUPER_ADMIN', 1),
+      (2, '107302810636799811310', 'khoacntttvu@gmail.com', 'KHOA CNTT TVU', 'https://lh3.googleusercontent.com/a/ACg8ocIPNhEK2z68XZ-HzbuiTvjWVJZnzMERhYY3CjCVghdPZekd3w=s96-c', 'SUPER_ADMIN', 1)
     `);
     console.log('✅ Da nap bang: tai_khoan_admin_google');
 

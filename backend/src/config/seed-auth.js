@@ -40,15 +40,24 @@ const LECTURERS = [
   { ho_ten: 'Võ Thành C',                 email: 'vothanhc@tvu.edu.vn',        dien_thoai: '0909119657', so_noi_bo: '123' },
 ];
 
-// ── Admin mặc định (sẽ được dùng để seed GV) ────────────────────────────────
-const DEFAULT_ADMIN = {
-  google_id:  'bootstrap_admin_lamnn',
-  email:      'lamnn@tvu.edu.vn',
-  ho_ten:     'TS. Nguyễn Nhứt Lam',
-  avatar_url: 'assets/images/default-avatar.webp',
-  quyen_han:  'SUPER_ADMIN',
-  trang_thai: 1
-};
+const DEFAULT_ADMINS = [
+  {
+    google_id:  'bootstrap_admin_lamnn',
+    email:      'lamnn@tvu.edu.vn',
+    ho_ten:     'TS. Nguyễn Nhứt Lam',
+    avatar_url: 'assets/images/default-avatar.webp',
+    quyen_han:  'SUPER_ADMIN',
+    trang_thai: 1
+  },
+  {
+    google_id:  '107302810636799811310',
+    email:      'khoacntttvu@gmail.com',
+    ho_ten:     'KHOA CNTT TVU',
+    avatar_url: 'https://lh3.googleusercontent.com/a/ACg8ocIPNhEK2z68XZ-HzbuiTvjWVJZnzMERhYY3CjCVghdPZekd3w=s96-c',
+    quyen_han:  'SUPER_ADMIN',
+    trang_thai: 1
+  }
+];
 
 async function run() {
   const conn = await mysql.createConnection({
@@ -109,24 +118,25 @@ async function run() {
 
     // ── 4. Đảm bảo có ít nhất 1 Admin để tạo FK ────────────────────────────
     console.log('\n👤 Bước 2: Kiểm tra tài khoản Admin mặc định...');
-    const [existingAdmin] = await conn.query(
-      'SELECT id FROM tai_khoan_admin_google WHERE email = ? LIMIT 1',
-      [DEFAULT_ADMIN.email]
-    );
-
-    let adminId;
-    if (existingAdmin.length > 0) {
-      adminId = existingAdmin[0].id;
-      console.log(`  ℹ️  Admin ${DEFAULT_ADMIN.email} đã tồn tại (id=${adminId}).`);
-    } else {
-      const [result] = await conn.query(
-        `INSERT INTO tai_khoan_admin_google (google_id, email, ho_ten, avatar_url, quyen_han, trang_thai)
-         VALUES (?, ?, ?, ?, ?, ?)`,
-        [DEFAULT_ADMIN.google_id, DEFAULT_ADMIN.email, DEFAULT_ADMIN.ho_ten,
-         DEFAULT_ADMIN.avatar_url, DEFAULT_ADMIN.quyen_han, DEFAULT_ADMIN.trang_thai]
+    let adminId = 1;
+    for (const adm of DEFAULT_ADMINS) {
+      const [existingAdmin] = await conn.query(
+        'SELECT id FROM tai_khoan_admin_google WHERE email = ? LIMIT 1',
+        [adm.email]
       );
-      adminId = result.insertId;
-      console.log(`  ✅ Tạo Admin ${DEFAULT_ADMIN.email} thành công (id=${adminId}).`);
+
+      if (existingAdmin.length > 0) {
+        adminId = existingAdmin[0].id;
+        console.log(`  ℹ️  Admin ${adm.email} đã tồn tại (id=${adminId}).`);
+      } else {
+        const [result] = await conn.query(
+          `INSERT INTO tai_khoan_admin_google (google_id, email, ho_ten, avatar_url, quyen_han, trang_thai)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [adm.google_id, adm.email, adm.ho_ten, adm.avatar_url, adm.quyen_han, adm.trang_thai]
+        );
+        adminId = result.insertId;
+        console.log(`  ✅ Tạo Admin ${adm.email} thành công (id=${adminId}).`);
+      }
     }
 
     // ── 5. Lấy nhom_id cho nhóm giảng viên ────────────────────────────────

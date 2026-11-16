@@ -34,7 +34,7 @@ export function configurePassport() {
       const admin = await AdminAuthService.handleGoogleCallback(profile);
       return done(null, admin);
     } catch (err) {
-      // Truyền lỗi để passport redirect đến failureRedirect
+      console.error('❌ [GoogleAuth Callback Error]:', err.message || err);
       return done(null, false, { message: err.message });
     }
   }));
