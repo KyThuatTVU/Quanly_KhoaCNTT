@@ -1,6 +1,7 @@
 // import './anti-devtools.js';
 import { IdleWatcher } from './utils/idleWatcher.js';
 import { RealtimeClient } from './utils/realtimeClient.js';
+import { initTechGrid } from './utils/techGrid.js';
 import './components/navbar.js';
 import './components/slider.js';
 import './components/stats.js';
@@ -70,6 +71,9 @@ class FaviconManager {
     }
   }
 }
+
+// Initialize IT Square Tech Grid background immediately when DOM is ready
+initTechGrid();
 
 // Global application logic
 document.addEventListener('DOMContentLoaded', () => {

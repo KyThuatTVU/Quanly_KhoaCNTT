@@ -9,14 +9,27 @@
 }
 
 .postgrad-main-heading {
-  font-family: var(--font-logo-vn);
-  font-size: 24px;
-  font-weight: 900;
-  color: #0f2d59;
+  font-family: var(--font-heading, 'Quicksand', 'Be Vietnam Pro', sans-serif);
+  font-size: 26px;
+  font-weight: 800;
+  color: #0e2a4d;
   text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  margin: 0 0 32px 0;
+  letter-spacing: -0.02em;
+  margin: 0 auto 32px;
+  position: relative;
+  padding-bottom: 14px;
+}
+
+.postgrad-main-heading::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 52px;
+  height: 3.5px;
+  background-color: #1254a8;
+  border-radius: 999px;
 }
 
 /* --------------------------------------------------------------------------
@@ -24,13 +37,15 @@
    -------------------------------------------------------------------------- */
 .postgrad-admissions-card {
   position: relative;
-  background: linear-gradient(135deg, rgba(248, 250, 252, 0.95) 0%, rgba(241, 245, 249, 0.95) 100%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(15, 111, 255, 0.12);
-  border-radius: 20px;
-  padding: 32px;
-  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.03);
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(15, 41, 74, 0.08);
+  border-radius: 18px;
+  padding: 28px 32px 28px 36px;
+  box-shadow:
+    0 2px 6px rgba(14, 42, 77, 0.04),
+    0 10px 26px rgba(14, 42, 77, 0.05);
   overflow: hidden;
 }
 
@@ -40,10 +55,8 @@
   left: 0;
   top: 0;
   bottom: 0;
-  width: 6px;
-  background: #0f6fff;
-  border-top-left-radius: 20px;
-  border-bottom-left-radius: 20px;
+  width: 4px;
+  background-color: #1254a8;
 }
 
 .admissions-card-header {
@@ -127,12 +140,15 @@
    SECTION 2: PHD CANDIDATES DIRECTORY TABLE
    -------------------------------------------------------------------------- */
 .phd-table-wrapper {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
-  overflow: hidden;
-  max-width: 780px;
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(15, 41, 74, 0.08);
+  border-radius: 18px;
+  box-shadow:
+    0 2px 6px rgba(14, 42, 77, 0.04),
+    0 10px 26px rgba(14, 42, 77, 0.05);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 1160px;
   margin: 0 auto;
 }
 
@@ -143,19 +159,21 @@
 }
 
 .phd-table th {
-  background: #f8fafc;
-  padding: 16px 20px;
-  font-family: var(--font-logo-vn);
-  font-size: 13px;
-  font-weight: 800;
-  color: #1e293b;
-  border-bottom: 1px solid #e2e8f0;
+  background-color: #f4f8fd;
+  padding: 14px 18px;
+  font-family: var(--font-heading, 'Quicksand', sans-serif);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #52657d;
+  border-bottom: 1px solid rgba(15, 41, 74, 0.08);
 }
 
 .phd-table td {
-  padding: 20px;
-  border-bottom: 1px solid #f1f5f9;
-  font-family: var(--font-body);
+  padding: 16px 18px;
+  border-bottom: 1px solid rgba(15, 41, 74, 0.06);
+  font-family: var(--font-body, 'Quicksand', sans-serif);
   font-size: 14px;
   color: #334155;
   vertical-align: middle;
@@ -166,7 +184,7 @@
 }
 
 .phd-table tr:hover {
-  background: #f8fafc;
+  background-color: #f4f8ff;
 }
 
 .stt-col {

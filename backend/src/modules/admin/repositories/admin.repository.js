@@ -69,6 +69,40 @@ function getSortOrder(tableName) {
   }
 }
 
+/**
+ * Execute a multi-statement DB operation inside an ACID Transaction.
+ */
+async function withTransaction(callback) {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const result = await callback(conn);
+    await conn.commit();
+    return result;
+  } catch (err) {
+    try {
+      await conn.rollback();
+    } catch {
+      // Ignore rollback errors if connection already closed
+    }
+    throw err;
+  } finally {
+    conn.release();
+  }
+}
+
+/**
+ * Strip sensitive columns (such as password hashes) before returning rows.
+ */
+function sanitizeRow(tableName, row) {
+  if (!row || typeof row !== 'object') return row;
+  if (tableName === 'tai_khoan_nhan_vien' && 'mat_khau_hash' in row) {
+    const { mat_khau_hash, ...safeRow } = row;
+    return safeRow;
+  }
+  return row;
+}
+
 export const AdminRepository = {
   /**
    * Fetch all rows from a table, using logical sort order.
@@ -84,6 +118,14 @@ export const AdminRepository = {
         LEFT JOIN hinh_anh_tin_tuc img ON t.id = img.tin_tuc_id
         ORDER BY ${orderClause}
       `);
+      return rows;
+    }
+    if (tableName === 'tai_khoan_nhan_vien') {
+      const [rows] = await pool.query(
+        `SELECT id, nhan_vien_id, email, nguoi_tao_admin_id, quyen_han, trang_thai, phai_doi_mat_khau, lan_dang_nhap_cuoi, ngay_tao, ngay_cap_nhat
+         FROM tai_khoan_nhan_vien
+         ORDER BY ${orderClause}`
+      );
       return rows;
     }
     const [rows] = await pool.query(`SELECT * FROM ?? ORDER BY ${orderClause}`, [tableName]);
@@ -114,7 +156,7 @@ export const AdminRepository = {
     if (!rows.length) {
       throw new NotFoundError(`Bản ghi ID ${id} trong bảng '${tableName}'`);
     }
-    return rows[0];
+    return sanitizeRow(tableName, rows[0]);
   },
 
   /**
@@ -146,20 +188,22 @@ export const AdminRepository = {
    */
   async createItem(tableName, data) {
     if (tableName === 'tin_tuc') {
-      const anh_chinh = data.anh_chinh;
-      const dbPayload = { ...data };
-      delete dbPayload.anh_chinh;
+      return withTransaction(async (conn) => {
+        const anh_chinh = data.anh_chinh;
+        const dbPayload = { ...data };
+        delete dbPayload.anh_chinh;
 
-      const [result] = await pool.query('INSERT INTO tin_tuc SET ?', [dbPayload]);
-      const tin_tuc_id = result.insertId;
+        const [result] = await conn.query('INSERT INTO tin_tuc SET ?', [dbPayload]);
+        const tin_tuc_id = result.insertId;
 
-      if (anh_chinh) {
-        await pool.query('INSERT INTO hinh_anh_tin_tuc (tin_tuc_id, src_chinh) VALUES (?, ?)', [tin_tuc_id, anh_chinh]);
-      }
-      return { id: tin_tuc_id, ...data };
+        if (anh_chinh) {
+          await conn.query('INSERT INTO hinh_anh_tin_tuc (tin_tuc_id, src_chinh) VALUES (?, ?)', [tin_tuc_id, anh_chinh]);
+        }
+        return { id: tin_tuc_id, ...data };
+      });
     }
     const [result] = await pool.query('INSERT INTO ?? SET ?', [tableName, data]);
-    return { id: result.insertId, ...data };
+    return sanitizeRow(tableName, { id: result.insertId, ...data });
   },
 
   /**
@@ -171,27 +215,74 @@ export const AdminRepository = {
    */
   async updateItem(tableName, id, data) {
     if (tableName === 'tin_tuc') {
-      const anh_chinh = data.anh_chinh;
-      const dbPayload = { ...data };
-      delete dbPayload.anh_chinh;
+      return withTransaction(async (conn) => {
+        const anh_chinh = data.anh_chinh;
+        const dbPayload = { ...data };
+        delete dbPayload.anh_chinh;
 
-      await pool.query('UPDATE tin_tuc SET ? WHERE id = ?', [dbPayload, id]);
+        await conn.query('UPDATE tin_tuc SET ? WHERE id = ?', [dbPayload, id]);
 
-      if (anh_chinh !== undefined) {
-        const [existing] = await pool.query('SELECT id FROM hinh_anh_tin_tuc WHERE tin_tuc_id = ? LIMIT 1', [id]);
-        if (existing.length) {
-          await pool.query('UPDATE hinh_anh_tin_tuc SET src_chinh = ? WHERE tin_tuc_id = ?', [anh_chinh, id]);
-        } else {
-          await pool.query('INSERT INTO hinh_anh_tin_tuc (tin_tuc_id, src_chinh) VALUES (?, ?)', [id, anh_chinh]);
+        if (anh_chinh !== undefined) {
+          const [existing] = await conn.query('SELECT id FROM hinh_anh_tin_tuc WHERE tin_tuc_id = ? LIMIT 1', [id]);
+          if (existing.length) {
+            await conn.query('UPDATE hinh_anh_tin_tuc SET src_chinh = ? WHERE tin_tuc_id = ?', [anh_chinh, id]);
+          } else {
+            await conn.query('INSERT INTO hinh_anh_tin_tuc (tin_tuc_id, src_chinh) VALUES (?, ?)', [id, anh_chinh]);
+          }
         }
-      }
-      return { id, ...data };
+        return { id, ...data };
+      });
     }
     const [result] = await pool.query('UPDATE ?? SET ? WHERE id = ?', [tableName, data, id]);
     if (result.affectedRows === 0) {
       throw new NotFoundError(`Bản ghi ID ${id} trong bảng '${tableName}'`);
     }
-    return { id, ...data };
+    return sanitizeRow(tableName, { id, ...data });
+  },
+
+  /**
+   * Sync linh_vuc_nghien_cuu from nhan_vien → trang_ca_nhan (kept inside Repository layer).
+   */
+  async syncStaffResearchToProfile(nhanVienId, mappedData) {
+    const [exists] = await pool.query('SELECT id FROM trang_ca_nhan WHERE nhan_vien_id = ? LIMIT 1', [nhanVienId]);
+    if (exists.length > 0) {
+      await pool.query(
+        'UPDATE trang_ca_nhan SET linh_vuc_nghien_cuu = ? WHERE nhan_vien_id = ?',
+        [mappedData.linh_vuc_nghien_cuu, nhanVienId]
+      );
+    } else {
+      await pool.query(
+        'INSERT INTO trang_ca_nhan (nhan_vien_id, email, ngach_vien_chuc, hoc_vi, hoc_ham, don_vi_cong_tac, linh_vuc_nghien_cuu) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        [
+          nhanVienId,
+          mappedData.email || '',
+          mappedData.ngach_vien_chuc || 'Giảng viên',
+          mappedData.hoc_vi || 'Cử nhân',
+          mappedData.hoc_ham || '',
+          mappedData.don_vi_cong_tac || 'Khoa Công nghệ thông tin',
+          mappedData.linh_vuc_nghien_cuu
+        ]
+      );
+    }
+  },
+
+  /**
+   * Sync linh_vuc_nghien_cuu from trang_ca_nhan → nhan_vien (kept inside Repository layer).
+   */
+  async syncProfileResearchToStaff(profileId, mappedData) {
+    let nvId = mappedData.nhan_vien_id;
+    if (!nvId) {
+      const [prof] = await pool.query('SELECT nhan_vien_id FROM trang_ca_nhan WHERE id = ? LIMIT 1', [profileId]);
+      nvId = prof[0]?.nhan_vien_id;
+    }
+    if (nvId) {
+      await pool.query(
+        'UPDATE nhan_vien SET linh_vuc_nghien_cuu = ? WHERE id = ?',
+        [mappedData.linh_vuc_nghien_cuu, nvId]
+      );
+      return true;
+    }
+    return false;
   },
 
   /**

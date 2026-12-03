@@ -17,13 +17,12 @@
 
 /* Heading */
 .partners-heading {
-  font-family: var(--font-logo-vn);
-  font-size: 32px;
+  font-family: var(--font-heading, 'Quicksand', 'Be Vietnam Pro', sans-serif);
+  font-size: 30px;
   font-weight: 800;
-  color: #1e293b;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin: 0 0 20px;
+  color: #0e2a4d;
+  letter-spacing: -0.02em;
+  margin: 0 0 18px;
   position: relative;
   padding-bottom: 16px;
   display: inline-block;
@@ -35,10 +34,10 @@
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 50px;
-  height: 4px;
-  background: linear-gradient(90deg, #0f6fff, #00b4d8);
-  border-radius: 2px;
+  width: 56px;
+  height: 3.5px;
+  background-color: #1254a8;
+  border-radius: 999px;
 }
 
 /* Subtitle Description */
@@ -115,31 +114,25 @@
   perspective: 800px;
 }
 
-/* 3D Card */
+/* Clean Partner Logo Tile */
 .partner-card-3d {
-  transform-style: preserve-3d;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  /* Top-left borders highlighted to create 3D volume */
-  border-top: 1.5px solid rgba(255, 255, 255, 0.95);
-  border-left: 1.5px solid rgba(255, 255, 255, 0.95);
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(15, 41, 74, 0.08);
   border-radius: 14px;
   padding: 12px 18px;
-  height: 80px; /* Symmetrical height for ticker */
+  height: 80px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.02);
-  transform: translateZ(0);
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  box-shadow: 0 2px 10px rgba(14, 42, 77, 0.04);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   cursor: pointer;
 }
 
-/* Hover 3D lift physics */
 .partner-card-3d-wrap:hover .partner-card-3d {
-  transform: translateY(-5px) translateZ(8px) rotateX(1deg) rotateY(-1deg);
-  border-color: rgba(15, 111, 255, 0.25);
-  box-shadow: 0 12px 24px rgba(15, 111, 255, 0.08), 0 4px 6px rgba(15, 111, 255, 0.03);
+  transform: translateY(-4px);
+  border-color: rgba(18, 84, 168, 0.28);
+  box-shadow: 0 12px 24px rgba(14, 42, 77, 0.09);
 }
 
 /* Logo inner wrappers */

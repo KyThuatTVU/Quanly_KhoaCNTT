@@ -18,6 +18,7 @@
 @import 'components/curriculum.css';
 @import 'components/postgraduate.css';
 @import 'pages/home.css';
+@import 'components/tech-grid.css';
 
 @font-face {
 	font-family: 'Be Vietnam Pro';

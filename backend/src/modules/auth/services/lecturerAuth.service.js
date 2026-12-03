@@ -6,8 +6,11 @@ import bcrypt from 'bcrypt';
 import jwt    from 'jsonwebtoken';
 import { AuthRepository } from '../repositories/auth.repository.js';
 import config from '../../../config/index.js';
+import { computePasswordFingerprint } from '../../../common/utils/security.js';
+import { invalidateLecturerAuthCache } from '../middleware/requireLecturer.js';
 
 const BCRYPT_ROUNDS = 12;
+const JWT_ALGORITHM = 'HS256';
 
 export const LecturerAuthService = {
 
@@ -52,17 +55,8 @@ export const LecturerAuthService = {
       userAgent
     });
 
-    // Tạo JWT payload (KHÔNG chứa password)
-    const payload = {
-      id:          account.id,
-      nhanVienId:  account.nhan_vien_id,
-      email:       account.email,
-      hoTen:       account.ho_ten,
-      quyenHan:    account.quyen_han,
-      phaDoiMk:    account.phai_doi_mat_khau === 1
-    };
-
-    const token = jwt.sign(payload, config.jwt.secret, { expiresIn: config.jwt.expiresIn });
+    // Tạo JWT payload (KHÔNG chứa password, kèm pwdFp để vô hiệu hóa tức thì khi đổi mật khẩu)
+    const token = this.signToken(account, account.phai_doi_mat_khau === 1);
 
     return {
       token,
@@ -78,6 +72,25 @@ export const LecturerAuthService = {
         quyenHan:   account.quyen_han
       }
     };
+  },
+
+  /**
+   * Ký JWT với thuật toán HS256 cố định và Password Fingerprint
+   */
+  signToken(account, mustChangePassword = false) {
+    const payload = {
+      id:          account.id,
+      nhanVienId:  account.nhan_vien_id,
+      email:       account.email,
+      hoTen:       account.ho_ten,
+      quyenHan:    account.quyen_han,
+      phaDoiMk:    Boolean(mustChangePassword),
+      pwdFp:       computePasswordFingerprint(account.mat_khau_hash)
+    };
+    return jwt.sign(payload, config.jwt.secret, {
+      algorithm: JWT_ALGORITHM,
+      expiresIn: config.jwt.expiresIn
+    });
   },
 
   /**
@@ -107,6 +120,7 @@ export const LecturerAuthService = {
 
     const newHash = await bcrypt.hash(matKhauMoi, BCRYPT_ROUNDS);
     await AuthRepository.updateLecturerPassword(accountId, newHash);
+    invalidateLecturerAuthCache(accountId);
 
     // Ghi log
     await AuthRepository.logActivity({
@@ -129,10 +143,10 @@ export const LecturerAuthService = {
   },
 
   /**
-   * Verify JWT token
+   * Verify JWT token (ghim chặt thuật toán HS256 chống algorithm confusion)
    */
   verifyToken(token) {
-    return jwt.verify(token, config.jwt.secret);
+    return jwt.verify(token, config.jwt.secret, { algorithms: [JWT_ALGORITHM] });
   },
 
   /**

@@ -6,6 +6,7 @@
  */
 
 import { NewsService } from '../services/newsService.js';
+import { escapeHtml, sanitizeRichHtml, sanitizeUrl } from '../utils/sanitize.js';
 
 class NewsDetailComponent extends HTMLElement {
   constructor() {
@@ -79,7 +80,7 @@ class NewsDetailComponent extends HTMLElement {
   renderError(message) {
     this.innerHTML = `
       <div class="news-detail-error">
-        <h2>⚠️ ${message}</h2>
+        <h2>⚠️ ${escapeHtml(message)}</h2>
         <p>Xin lỗi, tin tức bạn đang tìm kiếm không tồn tại hoặc đã bị xóa.</p>
         <a href="../" class="news-detail-back-button" style="display: inline-block; margin-top: 20px;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -97,7 +98,15 @@ class NewsDetailComponent extends HTMLElement {
    */
   render() {
     const item = this.newsItem;
-    const imgPath = item.anh_chinh.startsWith('http') ? item.anh_chinh : item.anh_chinh;
+    const rawImg = item.anh_chinh ? String(item.anh_chinh).trim() : '';
+    const imgPath = escapeHtml(sanitizeUrl(rawImg, { allowDataImage: true, fallback: '' }));
+    const safeTitle = escapeHtml(item.tieu_de || '');
+    const safeTag = escapeHtml(item.nhan_nho || 'Tin tức');
+    const safeSummary = escapeHtml(item.tom_tat || '');
+    const safeDate = escapeHtml(this.formatDate(item.ngay_dang));
+    const safeContent = item.noi_dung
+      ? sanitizeRichHtml(item.noi_dung)
+      : '<p>Nội dung đang được cập nhật...</p>';
     
     this.innerHTML = `
       <article class="news-detail-container">
@@ -109,11 +118,11 @@ class NewsDetailComponent extends HTMLElement {
             <span>/</span>
             <a href="../#news">Tin tức & Sự kiện</a>
             <span>/</span>
-            <span>${item.tieu_de}</span>
+            <span>${safeTitle}</span>
           </nav>
           
           <!-- Title -->
-          <h1 class="news-detail-title">${item.tieu_de}</h1>
+          <h1 class="news-detail-title">${safeTitle}</h1>
           
           <!-- Meta -->
           <div class="news-detail-meta">
@@ -124,28 +133,28 @@ class NewsDetailComponent extends HTMLElement {
                 <line x1="8" y1="2" x2="8" y2="6"></line>
                 <line x1="3" y1="10" x2="21" y2="10"></line>
               </svg>
-              <span>${this.formatDate(item.ngay_dang)}</span>
+              <span>${safeDate}</span>
             </div>
             <div class="news-detail-meta-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                 <circle cx="12" cy="10" r="3"></circle>
               </svg>
-              <span>${item.nhan_nho}</span>
+              <span>${safeTag}</span>
             </div>
           </div>
         </header>
         
         <!-- Featured Image -->
         <div class="news-detail-image-wrapper">
-          <img src="${imgPath}" alt="${item.tieu_de}" class="news-detail-image" 
+          <img src="${imgPath}" alt="${safeTitle}" class="news-detail-image" 
                onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 800 400%22><rect width=%22800%22 height=%22400%22 fill=%22%23eef2f6%22/><text x=%2250%25%22 y=%2250%25%22 font-family=%22sans-serif%22 font-size=%2224%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%2394a3b8%22>Khoa Công nghệ Thông tin</text></svg>'">
         </div>
         
         <!-- Content -->
         <div class="news-detail-content">
-          <p><strong>${item.tom_tat}</strong></p>
-          ${item.noi_dung || '<p>Nội dung đang được cập nhật...</p>'}
+          ${safeSummary ? `<p><strong>${safeSummary}</strong></p>` : ''}
+          ${safeContent}
         </div>
         
         <!-- Back Button -->

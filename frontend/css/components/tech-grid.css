@@ -1,0 +1,357 @@
+/* ==========================================================================
+   IT SQUARE TECH GRID BACKGROUND & SAFE LAYER INTEGRATION (USER PORTAL ONLY)
+   ========================================================================== */
+
+/* Fixed full-viewport canvas layer behind public user content */
+.tech-grid-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+/*
+ * Keep all main content sections above the fixed canvas (z-index >= 1)
+ * WITHOUT setting numeric z-index on web-component wrappers that host
+ * fixed lightboxes/modals (navbar-component, activity-gallery-component,
+ * infographic-list-component), so modals and navbar preserve their root
+ * stacking order.
+ */
+body.has-tech-grid main,
+body.has-tech-grid footer,
+body.has-tech-grid .main-footer,
+body.has-tech-grid .hero-section,
+body.has-tech-grid .admission-section,
+body.has-tech-grid .hero-slider,
+body.has-tech-grid .news-section,
+body.has-tech-grid .student-section,
+body.has-tech-grid .info-section,
+body.has-tech-grid .stats-section,
+body.has-tech-grid .alumni-section,
+body.has-tech-grid .gallery-section,
+body.has-tech-grid .overview-section,
+body.has-tech-grid .timeline-section,
+body.has-tech-grid .partners-section,
+body.has-tech-grid .coop-banner,
+body.has-tech-grid .deans-section,
+body.has-tech-grid .staff-directory-section,
+body.has-tech-grid .profile-layout-container,
+body.has-tech-grid .res-banner,
+body.has-tech-grid .res-content-wrapper,
+body.has-tech-grid .curr-banner,
+body.has-tech-grid .curr-content-wrapper,
+body.has-tech-grid .postgrad-container,
+body.has-tech-grid .news-detail-container,
+body.has-tech-grid .news-detail-loading,
+body.has-tech-grid .news-detail-error {
+  position: relative;
+  z-index: 1;
+}
+
+/* Preserve overlapping card/content sections above their preceding hero/banner */
+body.has-tech-grid .programs-section {
+  z-index: 2;
+}
+
+body.has-tech-grid .curr-content-wrapper {
+  z-index: 5;
+}
+
+/* ==========================================================================
+   HARMONIOUS SECTION TRANSLUCENCY (Grid visible, cards & text stay crisp)
+   ========================================================================== */
+
+/* Homepage sections */
+body.has-tech-grid .admission-section {
+  background: rgba(246, 250, 255, 0.28);
+}
+
+body.has-tech-grid .news-section {
+  background: rgba(244, 248, 253, 0.30);
+}
+
+body.has-tech-grid .student-section {
+  background: rgba(244, 248, 253, 0.28);
+}
+
+body.has-tech-grid .info-section {
+  background: rgba(240, 246, 253, 0.28);
+}
+
+body.has-tech-grid .stats-section {
+  background: rgba(248, 251, 255, 0.26);
+}
+
+body.has-tech-grid .alumni-section {
+  background: rgba(246, 250, 255, 0.28);
+}
+
+body.has-tech-grid .gallery-section {
+  background: rgba(244, 248, 253, 0.28);
+}
+
+/* About page sections */
+body.has-tech-grid .overview-section {
+  background: rgba(248, 251, 255, 0.28);
+}
+
+body.has-tech-grid .timeline-section {
+  background: rgba(244, 248, 253, 0.28);
+}
+
+body.has-tech-grid .partners-section {
+  background: rgba(248, 251, 255, 0.28);
+}
+
+/* Smooth edge fade for partners marquee without opaque white side strips */
+body.has-tech-grid .partners-marquee-wrapper {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+}
+
+body.has-tech-grid .partners-marquee-wrapper::before,
+body.has-tech-grid .partners-marquee-wrapper::after {
+  display: none;
+}
+
+body.has-tech-grid .deans-section {
+  background: rgba(244, 248, 253, 0.28);
+}
+
+/* ==========================================================================
+   QUANTUM-AI HERO BANNERS (Indigo -> Electric Cobalt -> Holographic Violet)
+   Visually distinct from the dark midnight cyan/teal PCB circuit footer
+   ========================================================================== */
+body.has-tech-grid .coop-banner,
+body.has-tech-grid .res-banner,
+body.has-tech-grid .curr-banner {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 58% 75% at 14% 22%, rgba(129, 140, 248, 0.34) 0%, transparent 65%),
+    radial-gradient(ellipse 52% 70% at 86% 24%, rgba(56, 189, 248, 0.28) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 60% at 50% 100%, rgba(139, 92, 246, 0.24) 0%, transparent 70%),
+    linear-gradient(125deg, #0f163d 0%, #192970 42%, #1d409c 74%, #2a2480 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(199, 210, 254, 0.18),
+    inset 0 -1px 0 rgba(129, 140, 248, 0.26);
+}
+
+body.has-tech-grid .curr-banner::after {
+  display: none;
+}
+
+.tech-banner-aurora {
+  position: absolute;
+  inset: -45% -20%;
+  background:
+    radial-gradient(circle at 24% 38%, rgba(129, 140, 248, 0.22) 0%, transparent 38%),
+    radial-gradient(circle at 78% 52%, rgba(56, 189, 248, 0.20) 0%, transparent 40%),
+    radial-gradient(circle at 52% 76%, rgba(167, 139, 250, 0.16) 0%, transparent 36%);
+  animation: techBannerDrift 13s ease-in-out infinite alternate;
+  z-index: 0;
+  pointer-events: none;
+}
+
+@keyframes techBannerDrift {
+  0% { transform: translate3d(-2.5%, -1.5%, 0) scale(1); }
+  100% { transform: translate3d(3%, 2%, 0) scale(1.07); }
+}
+
+.tech-banner-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  display: block;
+}
+
+.tech-banner-edge {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(129, 140, 248, 0.4) 22%,
+    rgba(125, 211, 252, 0.95) 50%,
+    rgba(167, 139, 250, 0.85) 68%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: techBannerSweep 7s linear infinite;
+  z-index: 2;
+  pointer-events: none;
+}
+
+@keyframes techBannerSweep {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+body.has-tech-grid .res-banner-container,
+body.has-tech-grid .curr-banner-container,
+body.has-tech-grid .coop-banner-container {
+  position: relative;
+  z-index: 3;
+}
+
+/* Holographic glass tabs bar inside Undergraduate Tech Banner */
+body.has-tech-grid .curr-tabs {
+  background: rgba(12, 20, 56, 0.42);
+  border: 1px solid rgba(165, 180, 252, 0.30);
+  box-shadow:
+    0 12px 28px rgba(8, 14, 42, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+body.has-tech-grid .curr-tab.active {
+  background: #ffffff;
+  color: #192970;
+  box-shadow: 0 6px 20px rgba(129, 140, 248, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-banner-aurora,
+  .tech-banner-edge {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   LIQUID FROSTED GLASS CARDS (Unified with .program-card Glassmorphism)
+   Lets the Tech Grid shimmer softly behind every card across all 7 pages
+   ========================================================================== */
+body.has-tech-grid .admission-callout,
+body.has-tech-grid .news-card,
+body.has-tech-grid .student-section .student-card,
+body.has-tech-grid .info-card,
+body.has-tech-grid .stats-section .stat-card,
+body.has-tech-grid .alumni-section .alumni-card,
+body.has-tech-grid .overview-card,
+body.has-tech-grid .timeline-card-3d,
+body.has-tech-grid .partner-card-3d,
+body.has-tech-grid .dean-card-3d,
+body.has-tech-grid .staff-card-3d,
+body.has-tech-grid .profile-summary-card-3d,
+body.has-tech-grid .personal-info-card-3d,
+body.has-tech-grid .profile-section-card-3d,
+body.has-tech-grid .book-card-3d,
+body.has-tech-grid .supervision-card-3d,
+body.has-tech-grid .res-direction-card-3d,
+body.has-tech-grid .res-topic-card-3d,
+body.has-tech-grid .res-pub-card-3d,
+body.has-tech-grid .res-coop-card-3d,
+body.has-tech-grid .res-contact-card-3d,
+body.has-tech-grid .curr-meta-card-3d,
+body.has-tech-grid .curr-card-3d,
+body.has-tech-grid .orient-card-3d,
+body.has-tech-grid .postgrad-admissions-card,
+body.has-tech-grid .phd-table-wrapper {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(241, 247, 255, 0.45) 100%
+  );
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  border-top: 2px solid rgba(255, 255, 255, 0.88);
+  border-left: 2px solid rgba(255, 255, 255, 0.88);
+  border-right: 2px solid rgba(19, 34, 56, 0.08);
+  border-bottom: 3.5px solid rgba(19, 34, 56, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 8px 16px rgba(19, 34, 56, 0.03),
+    0 20px 44px rgba(8, 48, 110, 0.07);
+}
+
+/* Luminous Frosted Hover Sheen (Matching .program-card.ug:hover) */
+body.has-tech-grid .admission-callout:hover,
+body.has-tech-grid .news-card:hover,
+body.has-tech-grid .student-section .student-card:hover,
+body.has-tech-grid .info-card:hover,
+body.has-tech-grid .stats-section .stat-card:hover,
+body.has-tech-grid .alumni-section .alumni-card:hover,
+body.has-tech-grid .overview-card:hover,
+body.has-tech-grid .timeline-item:hover .timeline-card-3d,
+body.has-tech-grid .partner-card-3d-wrap:hover .partner-card-3d,
+body.has-tech-grid .dean-card-3d-wrap:hover .dean-card-3d,
+body.has-tech-grid .staff-card-3d-wrap:hover .staff-card-3d,
+body.has-tech-grid .book-card-3d:hover,
+body.has-tech-grid .supervision-card-3d:hover,
+body.has-tech-grid .res-direction-card-3d:hover,
+body.has-tech-grid .res-topic-card-3d:hover,
+body.has-tech-grid .res-pub-card-3d:hover,
+body.has-tech-grid .res-coop-card-3d:hover,
+body.has-tech-grid .curr-meta-card-3d:hover,
+body.has-tech-grid .orient-card-3d:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(224, 242, 254, 0.62) 100%
+  );
+  border-top-color: rgba(33, 150, 243, 0.52);
+  border-left-color: rgba(33, 150, 243, 0.52);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.78),
+    0 8px 20px rgba(21, 101, 192, 0.05),
+    0 24px 48px rgba(21, 101, 192, 0.18);
+}
+
+/* Keep PhD table header translucent inside the frosted table wrapper */
+body.has-tech-grid .phd-table th {
+  background-color: rgba(235, 244, 255, 0.55);
+}
+
+body.has-tech-grid .phd-table tr:hover {
+  background-color: rgba(232, 242, 255, 0.45);
+}
+
+/* Frosted reading container on News Detail page */
+body.has-tech-grid .news-detail-container {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(241, 247, 255, 0.58) 100%
+  );
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  border-top: 2px solid rgba(255, 255, 255, 0.88);
+  border-left: 2px solid rgba(255, 255, 255, 0.88);
+  border-right: 2px solid rgba(19, 34, 56, 0.08);
+  border-bottom: 3.5px solid rgba(19, 34, 56, 0.11);
+  border-radius: 22px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 20px 44px rgba(8, 48, 110, 0.08);
+  margin-top: 24px;
+  margin-bottom: 48px;
+}
+
+/* Footer preserves its dedicated animated cyber-tech background & canvas */
+body.has-tech-grid .main-footer {
+  z-index: 2;
+}
+
+/* Optional Dark Mode section harmonization if data-theme="dark" is enabled */
+html[data-theme='dark'] body.has-tech-grid .admission-section,
+html[data-theme='dark'] body.has-tech-grid .news-section,
+html[data-theme='dark'] body.has-tech-grid .student-section,
+html[data-theme='dark'] body.has-tech-grid .info-section,
+html[data-theme='dark'] body.has-tech-grid .stats-section,
+html[data-theme='dark'] body.has-tech-grid .alumni-section,
+html[data-theme='dark'] body.has-tech-grid .gallery-section,
+html[data-theme='dark'] body.has-tech-grid .overview-section,
+html[data-theme='dark'] body.has-tech-grid .timeline-section,
+html[data-theme='dark'] body.has-tech-grid .partners-section,
+html[data-theme='dark'] body.has-tech-grid .deans-section {
+  background: rgba(15, 25, 41, 0.48);
+}

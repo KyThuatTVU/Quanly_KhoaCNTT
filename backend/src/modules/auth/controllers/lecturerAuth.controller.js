@@ -65,7 +65,12 @@ export const LecturerAuthController = {
 
     await LecturerAuthService.logout(accountId, ip, userAgent);
 
-    res.clearCookie('lecturer_token');
+    res.clearCookie('lecturer_token', {
+      path: '/',
+      httpOnly: true,
+      secure: IS_PROD,
+      sameSite: 'lax'
+    });
     res.json({ success: true, message: 'Đăng xuất thành công.' });
   },
 
@@ -115,23 +120,17 @@ export const LecturerAuthController = {
 
       await LecturerAuthService.changePassword(accountId, mat_khau_hien_tai, mat_khau_moi);
 
-      // Cấp lại token mới (không còn must_change_password)
+      // Cấp lại token mới (kèm Password Fingerprint mới & thuật toán HS256 cố định)
       const { AuthRepository } = await import('../repositories/auth.repository.js');
       const account = await AuthRepository.findLecturerAccountById(accountId);
-      const { LecturerAuthService: svc } = await import('../services/lecturerAuth.service.js');
-      const newResult = { token: await import('jsonwebtoken').then(jwt =>
-        jwt.default.sign({
-          id: account.id,
-          nhanVienId: account.nhan_vien_id,
-          email: account.email,
-          hoTen: account.ho_ten,
-          quyenHan: account.quyen_han,
-          phaDoiMk: false
-        }, process.env.JWT_SECRET || 'dev-jwt-secret', { expiresIn: '8h' })
-      )};
+      const newToken = LecturerAuthService.signToken(account, false);
 
-      res.cookie('lecturer_token', newResult.token, COOKIE_OPTIONS);
-      res.json({ success: true, message: 'Đổi mật khẩu thành công! Phiên làm việc đã được gia hạn.' });
+      res.cookie('lecturer_token', newToken, COOKIE_OPTIONS);
+      res.json({
+        success: true,
+        token: newToken,
+        message: 'Đổi mật khẩu thành công! Phiên làm việc đã được gia hạn.'
+      });
     } catch (err) {
       res.status(400).json({ success: false, message: err.message });
     }

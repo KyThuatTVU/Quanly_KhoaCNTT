@@ -3,12 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Google Fonts: Quicksand, Be Vietnam Pro, Plus Jakarta Sans, Inter -->
+    <title>Cổng Quản Trị — Khoa CNTT TVU</title>
+    <!-- Google Fonts: Quicksand, Be Vietnam Pro, Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <!-- Dedicated Admin Stylesheet -->
-    <link rel="stylesheet" href="./css/admin.css" />
+    <link rel="stylesheet" href="./css/admin.css?v=2.0.0" />
     <!-- Site Icon -->
     <link rel="icon" type="image/jpeg" href="../assets/images/sit.jpg" />
     <!-- Global Debug Error Logger -->
@@ -19,7 +20,7 @@
         div.style.top = '0';
         div.style.left = '0';
         div.style.width = '100vw';
-        div.style.background = '#ef4444';
+        div.style.background = '#dc2626';
         div.style.color = '#ffffff';
         div.style.padding = '24px';
         div.style.zIndex = '999999';
@@ -27,8 +28,8 @@
         div.style.fontSize = '14px';
         div.style.lineHeight = '1.6';
         div.style.whiteSpace = 'pre-wrap';
-        div.style.boxShadow = '0 10px 30px rgba(0,0,0,0.5)';
-        div.innerText = '🚨 LỖI RUNTIME JAVASCRIPT:\n\n' + message + '\n\nTại: ' + source + ' (Dòng: ' + lineno + ', Cột: ' + colno + ')\n\nStack Trace:\n' + (error && error.stack || 'Không có stack trace');
+        div.style.boxShadow = '0 10px 30px rgba(20,60,50,0.25)';
+        div.innerText = 'LỖI RUNTIME JAVASCRIPT:\n\n' + message + '\n\nTại: ' + source + ' (Dòng: ' + lineno + ', Cột: ' + colno + ')\n\nStack Trace:\n' + (error && error.stack || 'Không có stack trace');
         document.body.appendChild(div);
         return false;
       };
@@ -38,7 +39,7 @@
         div.style.top = '0';
         div.style.left = '0';
         div.style.width = '100vw';
-        div.style.background = '#f59e0b';
+        div.style.background = '#d97706';
         div.style.color = '#ffffff';
         div.style.padding = '24px';
         div.style.zIndex = '999999';
@@ -46,8 +47,8 @@
         div.style.fontSize = '14px';
         div.style.lineHeight = '1.6';
         div.style.whiteSpace = 'pre-wrap';
-        div.style.boxShadow = '0 10px 30px rgba(0,0,0,0.5)';
-        div.innerText = '⚠️ LỖI UNHANDLED PROMISE REJECTION:\n\n' + event.reason + '\n\nStack Trace:\n' + (event.reason && event.reason.stack || 'Không có stack trace');
+        div.style.boxShadow = '0 10px 30px rgba(20,60,50,0.25)';
+        div.innerText = 'LỖI UNHANDLED PROMISE REJECTION:\n\n' + event.reason + '\n\nStack Trace:\n' + (event.reason && event.reason.stack || 'Không có stack trace');
         document.body.appendChild(div);
       });
     </script>
@@ -58,7 +59,7 @@
     <div class="google-login-overlay hidden" id="googleLoginOverlay">
       <div class="google-login-card">
         <div class="login-brand-header">
-          <img src="../assets/images/sit.jpg" alt="FIT Logo" class="login-brand-logo" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%23ffffff%22 stroke=%22%232563eb%22 stroke-width=%225%22/><text x=%2250%25%22 y=%2255%25%22 font-family=%22sans-serif%22 font-size=%2222%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%232563eb%22>SIT</text></svg>'">
+          <img src="../assets/images/sit.jpg" alt="FIT Logo" class="login-brand-logo" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%23dcf1ec%22 stroke=%22%2312665a%22 stroke-width=%225%22/><text x=%2250%25%22 y=%2256%25%22 font-family=%22sans-serif%22 font-size=%2224%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%230b4239%22>SIT</text></svg>'">
           <h1 class="login-brand-title">KHOA CÔNG NGHỆ THÔNG TIN</h1>
           <div class="login-brand-sub">ĐẠI HỌC TRÀ VINH</div>
           <div class="login-portal-tag">Cổng Quản Trị Nội Bộ</div>
@@ -66,7 +67,7 @@
 
         <div class="login-action-box">
           <button type="button" class="btn-google-login" id="btnGoogleSignIn">
-            <svg class="google-icon-svg" viewBox="0 0 24 24">
+            <svg class="google-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
               <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
               <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
@@ -80,7 +81,7 @@
           <div class="demo-picker-label">Hoặc chọn tài khoản Google OAuth Demo:</div>
           
           <div class="demo-account-item" data-email="lamnn@tvu.edu.vn">
-            <img src="../assets/images/deans/lamnn.jpg" alt="LamNN" class="demo-account-avatar" onerror="this.src='https://ui-avatars.com/api/?name=Nguyen+Nhut+Lam&background=0D8ABC&color=fff'">
+            <img src="../assets/images/deans/lamnn.jpg" alt="LamNN" class="demo-account-avatar" onerror="this.src='https://ui-avatars.com/api/?name=Nguyen+Nhut+Lam&background=12665a&color=fff'">
             <div class="demo-account-info">
               <div class="demo-account-name">TS. Nguyễn Nhứt Lam</div>
               <div class="demo-account-email">lamnn@tvu.edu.vn</div>
@@ -89,7 +90,7 @@
           </div>
 
           <div class="demo-account-item" data-email="oane@tvu.edu.vn">
-            <img src="../assets/images/deans/oane.jpg" alt="Oane" class="demo-account-avatar" onerror="this.src='https://ui-avatars.com/api/?name=Thach+Kong+Saoane&background=2563eb&color=fff'">
+            <img src="../assets/images/deans/oane.jpg" alt="Oane" class="demo-account-avatar" onerror="this.src='https://ui-avatars.com/api/?name=Thach+Kong+Saoane&background=0b4239&color=fff'">
             <div class="demo-account-info">
               <div class="demo-account-name">TS. Thạch Kọng Saoane</div>
               <div class="demo-account-email">oane@tvu.edu.vn</div>
@@ -98,7 +99,7 @@
           </div>
 
           <div class="demo-account-item" data-email="lpdu@tvu.edu.vn">
-            <img src="../assets/images/deans/lpdu.jpg" alt="Lpdu" class="demo-account-avatar" onerror="this.src='https://ui-avatars.com/api/?name=Le+Phong+Du&background=10b981&color=fff'">
+            <img src="../assets/images/deans/lpdu.jpg" alt="Lpdu" class="demo-account-avatar" onerror="this.src='https://ui-avatars.com/api/?name=Le+Phong+Du&background=177c6d&color=fff'">
             <div class="demo-account-info">
               <div class="demo-account-name">ThS. Lê Phong Dũ</div>
               <div class="demo-account-email">lpdu@tvu.edu.vn</div>
@@ -112,68 +113,166 @@
     <!-- 2. MAIN ADMIN PORTAL SPA WRAPPER -->
     <div class="admin-wrapper" id="adminAppWrapper">
       
-      <!-- Mobile Sidebar Overlay (backdrop) -->
+      <!-- Mobile Sidebar Overlay (backdrop rgba(7,40,32,0.45)) -->
       <div class="mobile-sidebar-overlay" id="mobileSidebarOverlay"></div>
       
-      <!-- CATEGORIZED SIDEBAR CONTAINER -->
+      <!-- CATEGORIZED SIDEBAR CONTAINER (264px Deep Forest Teal) -->
       <aside class="admin-sidebar" id="adminSidebar">
         <!-- Rendered dynamically by adminSidebar.js -->
       </aside>
 
       <!-- MAIN CONTENT CONTAINER -->
       <main class="admin-main">
-        <!-- HEADER BAR -->
+        <!-- TOPBAR (72px Desktop / 56px Mobile, Frosted Warm Cream) -->
         <header class="admin-header" id="adminHeader">
           <div class="header-left">
-            <button type="button" class="mobile-sidebar-toggle" id="mobileSidebarToggle" aria-label="Toggle Sidebar">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            <button type="button" class="mobile-sidebar-toggle" id="mobileSidebarToggle" aria-label="Đóng hoặc mở thanh điều hướng" title="Thu gọn / Mở rộng menu">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
             </button>
-            <h1 class="header-page-title" id="adminPageTitle">Tổng quan Dashboard</h1>
+            <div class="header-title-stack">
+              <h1 class="header-page-title" id="adminPageTitle">Tổng quan Dashboard</h1>
+              <div class="header-greeting-meta" id="adminGreetingDate">Chào mừng quay lại cổng quản trị Khoa CNTT TVU</div>
+            </div>
           </div>
 
           <div class="header-right">
-            <a href="../" class="btn-secondary" style="display:flex; align-items:center; gap:6px; text-decoration:none; font-size:0.82rem;" target="_blank">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-              <span class="hide-mobile">Xem trang public</span>
+            <a href="../" class="topbar-pill-link" target="_blank" rel="noopener noreferrer" title="Mở trang công khai">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+              <span class="hide-mobile">Trang công khai</span>
             </a>
 
-            <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Chuyển chế độ Sáng / Tối">
-              🌙
+            <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển giao diện Sáng Tối">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
             </button>
 
-            <div class="admin-user-profile" id="adminUserProfile">
-              <img src="../assets/images/deans/lamnn.jpg" alt="Admin Avatar" class="user-avatar" id="headerUserAvatar" onerror="this.src='https://ui-avatars.com/api/?name=Admin&background=2563eb&color=fff'">
-              <div class="user-details">
-                <span class="user-name" id="headerUserName">TS. Nguyễn Nhứt Lam</span>
-                <span class="user-role" id="headerUserRole">SUPER_ADMIN</span>
-              </div>
-              <button type="button" class="btn-logout" id="btnLogoutAdmin" title="Đăng xuất">
-                Đăng xuất
+            <!-- Account Pill + Dropdown -->
+            <div class="account-pill-wrap">
+              <button type="button" class="admin-user-profile" id="adminUserProfile" aria-haspopup="true" aria-expanded="false">
+                <span class="user-avatar-shell">
+                  <span class="user-avatar-initials" id="headerUserInitials">NL</span>
+                  <img src="../assets/images/deans/lamnn.jpg" alt="Admin Avatar" class="user-avatar" id="headerUserAvatar" onerror="this.style.display='none'">
+                </span>
+                <span class="user-details">
+                  <span class="user-name" id="headerUserName">TS. Nguyễn Nhứt Lam</span>
+                  <span class="user-role" id="headerUserRole">SUPER_ADMIN</span>
+                </span>
+                <svg class="account-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
               </button>
+
+              <div class="account-dropdown-menu" id="accountDropdownMenu" role="menu">
+                <div class="account-dropdown-head">
+                  <strong id="dropdownUserName">TS. Nguyễn Nhứt Lam</strong>
+                  <span id="dropdownUserRole">SUPER_ADMIN</span>
+                </div>
+                <button type="button" class="account-dropdown-item" data-quick-nav="apiMonitor">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                  </svg>
+                  <span>Trạng thái Hệ thống</span>
+                </button>
+                <button type="button" class="account-dropdown-item" data-quick-nav="userGuide">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                  <span>Hướng dẫn sử dụng</span>
+                </button>
+              </div>
             </div>
+
+            <!-- Soft Rose Logout Pill -->
+            <button type="button" class="btn-logout" id="btnLogoutAdmin" title="Đăng xuất">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span class="hide-mobile">Đăng xuất</span>
+            </button>
           </div>
         </header>
 
-        <!-- DYNAMIC PANEL AREA -->
+        <!-- DYNAMIC PANEL AREA (max-width: 1280px, page-stack) -->
         <div class="admin-content" id="adminContentArea">
           <!-- Rendered dynamically by adminApp.js -->
         </div>
       </main>
     </div>
 
-    <!-- 3. DYNAMIC FORM MODAL OVERLAY -->
+    <!-- MOBILE BOTTOM NAVIGATION BAR (<= 991px, Filled Nav Icons) -->
+    <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Điều hướng nhanh di động">
+      <button type="button" class="bottom-nav-item active" data-bottom-nav="dashboard">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5z"/>
+        </svg>
+        <span>Tổng quan</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-bottom-nav="lecturers">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/>
+        </svg>
+        <span>Nhân sự</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-bottom-nav="news">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M0 2.5A1.5 1.5 0 0 1 1.5 1h11A1.5 1.5 0 0 1 14 2.5v10.528c0 .3-.05.654-.238.972h.738a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 1 1 0v9a1.5 1.5 0 0 1-1.5 1.5H1.497A1.497 1.497 0 0 1 0 13.5zM2 4v3h5V4zm0 4v1h5V8zm0 2v1h5v-1zm0 2v1h5v-1zm6-8v9h4V4z"/>
+        </svg>
+        <span>Tin tức</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-bottom-nav="undergradPrograms">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.5 3.5a.5.5 0 0 0 .025.917l7.5 3a.5.5 0 0 0 .372 0L14 7.14V13a1 1 0 0 0-1 1v2h3v-2a1 1 0 0 0-1-1V6.739l.686-.275a.5.5 0 0 0 .025-.917z"/>
+          <path d="M4.176 9.032a.5.5 0 0 0-.656.327l-.5 1.7a.5.5 0 0 0 .294.605l4.5 1.8a.5.5 0 0 0 .372 0l4.5-1.8a.5.5 0 0 0 .294-.605l-.5-1.7a.5.5 0 0 0-.656-.327L8 10.466z"/>
+        </svg>
+        <span>Đào tạo</span>
+      </button>
+      <button type="button" class="bottom-nav-item" id="mobileBottomMenuBtn">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/>
+        </svg>
+        <span>Danh mục</span>
+      </button>
+    </nav>
+
+    <!-- 3. DYNAMIC FORM MODAL OVERLAY (Sectioned Card Forms + 12-Col Grid) -->
     <div class="admin-modal-overlay hidden" id="adminModalOverlay">
       <form class="admin-modal-card" id="adminDynamicForm" onsubmit="return false;">
         <div class="modal-header">
           <h3 class="modal-title" id="modalTitle">Thêm mới bản ghi</h3>
-          <button type="button" class="modal-close-btn" id="btnCloseModal">✕</button>
+          <button type="button" class="modal-close-btn" id="btnCloseModal" aria-label="Đóng hộp thoại">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
         </div>
         <div class="modal-body" id="modalFormBody">
-          <!-- Dynamic Form Inputs -->
+          <!-- Dynamic Sectioned Form Inputs -->
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-secondary" id="btnCancelModal">Hủy bỏ</button>
-          <button type="button" class="btn-admin-primary" id="btnSubmitModal">Lưu thay đổi</button>
+          <span class="modal-footer-hint" id="modalDirtyHint">Kiểm tra các trường đánh dấu (*) trước khi lưu</span>
+          <div class="modal-footer-actions">
+            <button type="button" class="btn-secondary" id="btnCancelModal">Huỷ bỏ</button>
+            <button type="button" class="btn-admin-primary" id="btnSubmitModal">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>Lưu thay đổi</span>
+            </button>
+          </div>
         </div>
       </form>
     </div>

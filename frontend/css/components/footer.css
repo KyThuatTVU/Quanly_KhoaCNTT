@@ -1,5 +1,5 @@
 /* ==========================================================================
-   REDESIGNED LIGHT-THEMED FOOTER COMPONENT
+   CYBER-ACADEMIC TECH FOOTER — ANIMATED CIRCUIT & NEON-SAPPHIRE THEME
    ========================================================================== */
 
 footer-component {
@@ -8,49 +8,114 @@ footer-component {
 }
 
 .main-footer {
-  background: linear-gradient(180deg, #0b1e36 0%, #061324 100%);
-  border-top: 1px solid #1e293b;
-  padding: 80px 24px 0;
-  color: #94a3b8;
+  background:
+    radial-gradient(ellipse 60% 70% at 15% 15%, rgba(14, 165, 233, 0.16) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 65% at 88% 20%, rgba(20, 184, 166, 0.13) 0%, transparent 65%),
+    radial-gradient(ellipse 45% 50% at 52% 100%, rgba(37, 99, 235, 0.16) 0%, transparent 70%),
+    linear-gradient(180deg, #061224 0%, #071933 52%, #040d1c 100%);
+  border-top: 1px solid rgba(56, 189, 248, 0.24);
+  padding: 72px 24px 0;
+  color: #a9bed8;
   position: relative;
   overflow: hidden;
+  isolation: isolate;
 }
 
+/* Top Sweeping Cyber Laser Scanline */
+.footer-tech-scanline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(56, 189, 248, 0.25) 20%,
+    rgba(56, 189, 248, 0.95) 50%,
+    rgba(45, 212, 191, 0.9) 62%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: footerLaserSweep 6s linear infinite;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.65);
+}
+
+@keyframes footerLaserSweep {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Soft Drifting Cyber Aurora Glow */
+.footer-tech-aurora {
+  position: absolute;
+  inset: -40% -20%;
+  background:
+    radial-gradient(circle at 26% 38%, rgba(56, 189, 248, 0.11) 0%, transparent 36%),
+    radial-gradient(circle at 76% 62%, rgba(45, 212, 191, 0.10) 0%, transparent 38%);
+  animation: footerAuroraDrift 14s ease-in-out infinite alternate;
+  z-index: 0;
+  pointer-events: none;
+}
+
+@keyframes footerAuroraDrift {
+  0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+  100% { transform: translate3d(3%, 2%, 0) scale(1.06); }
+}
+
+/* 60fps Circuit & Data-Stream Canvas */
+.footer-tech-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  display: block;
+}
+
+/* Foreground Content Layer */
 .footer-container {
-  max-width: 1340px;
+  position: relative;
+  z-index: 2;
+  max-width: 1320px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 2fr 1fr 1.5fr;
-  gap: 60px;
-  padding-bottom: 60px;
+  grid-template-columns: 1.9fr 1fr 1.55fr;
+  gap: 56px;
+  padding-bottom: 54px;
 }
 
-/* Footer columns */
 .footer-col {
   display: flex;
   flex-direction: column;
   text-align: left;
 }
 
-/* Brand Column styling */
+/* ── Brand Column ───────────────────────────────────────────────────────── */
 .brand-col .footer-logo-row {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .brand-col .footer-logo-container {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
   overflow: hidden;
   background: #ffffff;
-  border: 1.5px solid #1e293b;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  border: 1.5px solid rgba(56, 189, 248, 0.55);
+  box-shadow:
+    0 0 0 4px rgba(56, 189, 248, 0.12),
+    0 8px 22px rgba(14, 165, 233, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .brand-col .footer-logo {
@@ -66,42 +131,76 @@ footer-component {
 }
 
 .brand-col .footer-brand-title {
-  font-family: var(--font-logo-vn);
-  font-size: 16px;
+  font-family: var(--font-heading, 'Quicksand', 'Be Vietnam Pro', sans-serif);
+  font-size: 16.5px;
   font-weight: 800;
-  color: #ffffff;
+  color: #f8fbff;
   margin: 0;
   line-height: 1.25;
   text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .brand-col .footer-brand-subtitle {
-  font-family: var(--font-logo-en);
-  font-size: 11.5px;
+  font-family: var(--font-body, 'Quicksand', sans-serif);
+  font-size: 12.5px;
   font-weight: 600;
   color: #38bdf8;
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   line-height: 1.2;
 }
 
 .brand-col .footer-brand-desc {
-  font-family: var(--font-body);
-  font-size: 13.5px;
-  color: #94a3b8;
-  line-height: 1.65;
-  margin: 0;
+  font-family: var(--font-body, 'Quicksand', sans-serif);
+  font-size: 14px;
+  color: #b4c7de;
+  line-height: 1.72;
+  margin: 0 0 20px;
+  max-width: 440px;
 }
 
-/* Headers */
+/* Digital Innovation Live Status Badge */
+.footer-tech-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(14, 165, 233, 0.10);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #bae6fd;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  backdrop-filter: blur(8px);
+}
+
+.footer-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #2dd4bf;
+  box-shadow: 0 0 10px rgba(45, 212, 191, 0.9);
+  animation: footerDotPulse 2s ease-in-out infinite;
+}
+
+@keyframes footerDotPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.55; }
+}
+
+/* ── Column Headings ────────────────────────────────────────────────────── */
 .footer-col-title {
-  font-family: var(--font-logo-vn);
-  font-size: 15.5px;
+  font-family: var(--font-heading, 'Quicksand', 'Be Vietnam Pro', sans-serif);
+  font-size: 15px;
   font-weight: 800;
-  color: #ffffff;
-  margin: 0 0 24px;
+  color: #f8fbff;
+  margin: 0 0 22px;
   text-transform: uppercase;
+  letter-spacing: 0.05em;
   position: relative;
-  padding-bottom: 10px;
+  padding-bottom: 12px;
 }
 
 .footer-col-title::after {
@@ -109,74 +208,125 @@ footer-component {
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 40px;
+  width: 44px;
   height: 3px;
-  background: linear-gradient(90deg, #38bdf8, #0f6fff);
-  border-radius: 1.5px;
+  background: linear-gradient(90deg, #38bdf8, #2dd4bf);
+  border-radius: 999px;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
 }
 
-/* Links column */
+/* ── Quick Links ────────────────────────────────────────────────────────── */
 .footer-links {
   list-style: none;
   padding: 0;
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
 }
 
 .footer-links li a {
-  font-family: var(--font-body);
+  position: relative;
+  font-family: var(--font-body, 'Quicksand', sans-serif);
   font-size: 14px;
   font-weight: 600;
-  color: #94a3b8;
+  color: #b4c7de;
   text-decoration: none;
-  transition: all 0.25s ease;
+  padding-left: 14px;
+  transition: color 0.22s ease, transform 0.22s ease;
   display: inline-flex;
   align-items: center;
 }
 
-.footer-links li a:hover {
+.footer-links li a::before {
+  content: '›';
+  position: absolute;
+  left: 0;
   color: #38bdf8;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform 0.22s ease, color 0.22s ease;
+}
+
+.footer-links li a:hover {
+  color: #ffffff;
   transform: translateX(4px);
 }
 
-/* Contact Column */
+.footer-links li a:hover::before {
+  color: #2dd4bf;
+  transform: translateX(2px);
+}
+
+/* ── Contact Column ─────────────────────────────────────────────────────── */
 .footer-contact {
   list-style: none;
   padding: 0;
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .footer-contact li {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  font-family: var(--font-body);
+  font-family: var(--font-body, 'Quicksand', sans-serif);
   font-size: 13.5px;
-  color: #94a3b8;
-  line-height: 1.5;
+  color: #b4c7de;
+  line-height: 1.55;
 }
 
-.footer-contact .contact-icon {
+.contact-icon-box {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.10);
+  border: 1px solid rgba(56, 189, 248, 0.24);
   color: #38bdf8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  margin-top: 2px;
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
 }
 
-/* Copyright Bottom Bar */
+.footer-contact li:hover .contact-icon-box {
+  background: rgba(56, 189, 248, 0.20);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #7dd3fc;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+}
+
+.footer-contact-link {
+  color: #b4c7de;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s ease;
+  padding-top: 5px;
+}
+
+.footer-contact-link:hover {
+  color: #38bdf8;
+}
+
+/* ── Copyright Bottom Bar ───────────────────────────────────────────────── */
 .footer-bottom {
-  border-top: 1px solid #1e293b;
-  padding: 24px 20px;
+  position: relative;
+  z-index: 2;
+  border-top: 1px solid rgba(56, 189, 248, 0.16);
+  padding: 22px 20px;
   text-align: center;
-  background: #061324;
+  background: rgba(4, 10, 22, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  margin: 0 -24px;
 }
 
 .footer-bottom-container {
-  max-width: 1340px;
+  max-width: 1320px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -185,37 +335,46 @@ footer-component {
 }
 
 .copyright-text {
-  font-family: var(--font-logo-en);
+  font-family: var(--font-body, 'Quicksand', sans-serif);
   font-size: 13px;
   font-weight: 600;
-  color: #94a3b8;
+  color: #cbd5e1;
   margin: 0;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .footer-note {
-  font-family: var(--font-body);
-  font-size: 11px;
-  color: #64748b;
-  margin: 6px 0 0;
+  font-family: var(--font-body, 'Quicksand', sans-serif);
+  font-size: 11.5px;
+  color: #7c95b3;
+  margin: 5px 0 0;
   font-weight: 500;
 }
 
-/* ==========================================================================
-   RESPONSIVE DESIGN FOR LIGHT FOOTER
-   ========================================================================== */
+/* ── Reduced Motion & Responsive ────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .footer-tech-scanline,
+  .footer-tech-aurora,
+  .footer-pulse-dot {
+    animation: none;
+  }
+}
 
 @media (max-width: 991px) {
   .main-footer {
-    padding: 60px 20px 0;
+    padding: 56px 20px 0;
   }
-  
+
   .footer-container {
     grid-template-columns: 1fr;
-    gap: 40px;
+    gap: 36px;
     padding-bottom: 40px;
   }
-  
+
+  .footer-bottom {
+    margin: 0 -20px;
+  }
+
   .footer-col-title {
     margin-bottom: 16px;
   }

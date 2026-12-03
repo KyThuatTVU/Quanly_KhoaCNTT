@@ -1,5 +1,5 @@
 /* ==========================================================================
-   STATISTICS COUNTER SECTION - 3D GLASS DOME STYLING
+   STATISTICS COUNTER SECTION — REFINED ARCHITECTURAL METRIC CARDS
    ========================================================================== */
 
 stats-counter-component {
@@ -8,220 +8,183 @@ stats-counter-component {
 }
 
 .stats-section {
-  padding: 80px 24px;
+  padding: 72px 20px;
   background: #ffffff;
   position: relative;
-  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  border-top: 1px solid rgba(15, 41, 74, 0.06);
 }
 
 .stats-container {
-  max-width: 1340px;
+  max-width: 1320px;
   margin: 0 auto;
   text-align: center;
+  padding: 0 12px;
 }
 
 .stats-heading {
-  font-family: var(--font-logo-vn);
-  font-size: 32px;
+  font-family: var(--font-heading, 'Quicksand', 'Be Vietnam Pro', sans-serif);
+  font-size: 30px;
   font-weight: 800;
-  color: #132238;
+  color: #0e2a4d;
   margin: 0 0 10px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: -0.02em;
 }
 
 .stats-subheading {
-  font-family: var(--font-body);
-  font-size: 14px;
-  color: #5c6b7b;
-  font-weight: 600;
-  margin-bottom: 60px;
+  font-family: var(--font-body, 'Quicksand', sans-serif);
+  font-size: 14.5px;
+  color: #53667d;
+  font-weight: 500;
+  margin: 0 auto 44px;
+  max-width: 680px;
+  line-height: 1.6;
 }
 
-/* Statistics Grid - Scoped to avoid collisions */
 .stats-section .stats-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 24px;
+  gap: 20px;
 }
 
-/* Stat card container - Scoped */
 .stats-section .stat-card {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 24px 16px;
-  border-radius: 20px;
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  background: transparent;
+  padding: 28px 18px 24px;
+  border-radius: 18px;
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(15, 41, 74, 0.08);
+  box-shadow:
+    0 2px 6px rgba(14, 42, 77, 0.04),
+    0 8px 24px rgba(14, 42, 77, 0.04);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .stats-section .stat-card:hover {
   transform: translateY(-4px);
+  border-color: rgba(18, 84, 168, 0.26);
+  box-shadow:
+    0 4px 10px rgba(14, 42, 77, 0.05),
+    0 16px 32px rgba(14, 42, 77, 0.09);
 }
 
-/* 3D Circular Dome Icon Wrapper - Scoped */
+/* Soft Pastel Squircle Icon Tiles */
 .stats-section .stat-icon-wrapper {
-  width: 76px;
-  height: 76px;
+  width: 56px;
+  height: 56px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  margin-bottom: 24px;
-  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-  position: relative;
-  
-  /* 3D Border highlights */
-  border-top: 1.5px solid rgba(255, 255, 255, 0.8);
-  border-left: 1.5px solid rgba(255, 255, 255, 0.8);
-  border-bottom: 2px solid rgba(19, 34, 56, 0.08);
-  border-right: 1.5px solid rgba(19, 34, 56, 0.05);
+  border-radius: 15px;
+  margin-bottom: 18px;
+  transition: transform 0.25s ease;
 }
 
 .stats-section .stat-icon-wrapper svg {
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   display: block;
 }
 
-/* Hover rotation/glow logic mapping */
 .stats-section .stat-card:hover .stat-icon-wrapper {
-  transform: translateY(-4px) scale(1.08) rotate(5deg);
+  transform: scale(1.06);
 }
 
-/* Theme Color Mappings - Scoped */
 .stats-section .stat-icon-wrapper.theme-1 {
-  background: rgba(15, 111, 255, 0.06);
-  color: #0f6fff;
-}
-.stats-section .stat-card:hover .stat-icon-wrapper.theme-1 {
-  box-shadow: 0 10px 24px rgba(15, 111, 255, 0.18);
-  background: rgba(15, 111, 255, 0.1);
+  background-color: #ecf4ff;
+  color: #1654a8;
 }
 
 .stats-section .stat-icon-wrapper.theme-2 {
-  background: rgba(0, 180, 216, 0.06);
-  color: #00b4d8;
-}
-.stats-section .stat-card:hover .stat-icon-wrapper.theme-2 {
-  box-shadow: 0 10px 24px rgba(0, 180, 216, 0.18);
-  background: rgba(0, 180, 216, 0.1);
+  background-color: #e7f7f2;
+  color: #0e6f5c;
 }
 
 .stats-section .stat-icon-wrapper.theme-3 {
-  background: rgba(247, 127, 0, 0.06);
-  color: #f77f00;
-}
-.stats-section .stat-card:hover .stat-icon-wrapper.theme-3 {
-  box-shadow: 0 10px 24px rgba(247, 127, 0, 0.18);
-  background: rgba(247, 127, 0, 0.1);
+  background-color: #fef5e7;
+  color: #b45309;
 }
 
 .stats-section .stat-icon-wrapper.theme-4 {
-  background: rgba(139, 92, 246, 0.06);
-  color: #8b5cf6;
-}
-.stats-section .stat-card:hover .stat-icon-wrapper.theme-4 {
-  box-shadow: 0 10px 24px rgba(139, 92, 246, 0.18);
-  background: rgba(139, 92, 246, 0.1);
+  background-color: #eef2ff;
+  color: #4338ca;
 }
 
 .stats-section .stat-icon-wrapper.theme-5 {
-  background: rgba(16, 185, 129, 0.06);
-  color: #10b981;
-}
-.stats-section .stat-card:hover .stat-icon-wrapper.theme-5 {
-  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.18);
-  background: rgba(16, 185, 129, 0.1);
+  background-color: #ecfdf5;
+  color: #15803d;
 }
 
-/* Number styles - Scoped */
 .stats-section .stat-number-wrapper {
   display: flex;
   align-items: baseline;
   justify-content: center;
-  font-family: var(--font-logo-vn);
-  font-size: 42px;
+  font-family: var(--font-heading, 'Quicksand', sans-serif);
+  font-size: 36px;
   font-weight: 800;
-  color: #132238;
-  margin-bottom: 12px;
-  line-height: 1;
+  color: #0e2a4d;
+  margin-bottom: 8px;
+  line-height: 1.05;
 }
 
 .stats-section .stat-number {
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.02em;
 }
 
 .stats-section .stat-unit {
-  font-size: 28px;
-  color: #5c6b7b;
+  font-size: 22px;
+  color: #1654a8;
   font-weight: 700;
   margin-left: 2px;
 }
 
-/* Labels - Scoped with high specificity to override slider.css global leak */
 .stats-section .stat-label {
-  font-family: var(--font-body);
-  font-size: 14.5px;
-  color: #5c6b7b;
-  font-weight: 700;
-  line-height: 1.4;
-  text-transform: capitalize;
+  font-family: var(--font-body, 'Quicksand', sans-serif);
+  font-size: 13.5px;
+  color: #53667d;
+  font-weight: 600;
+  line-height: 1.45;
   display: block;
   letter-spacing: normal;
 }
 
-/* ==========================================================================
-   RESPONSIVE DESIGN FOR STATS SECTION
-   ========================================================================== */
+@media (max-width: 1100px) {
+  .stats-section .stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
 
 @media (max-width: 991px) {
   .stats-section {
-    padding: 60px 20px;
+    padding: 56px 16px;
   }
-  
+
   .stats-heading {
-    font-size: 26px;
+    font-size: 25px;
   }
-  
-  .stats-section .stats-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-  }
-  
+
   .stats-section .stat-number-wrapper {
-    font-size: 36px;
+    font-size: 32px;
   }
-  
+
   .stats-section .stat-unit {
-    font-size: 24px;
+    font-size: 20px;
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 640px) {
   .stats-section .stats-grid {
     grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
   }
-  
-  .stats-subheading {
-    margin-bottom: 40px;
-  }
-}
 
-@media (max-width: 480px) {
-  .stats-section .stats-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
+  .stats-subheading {
+    margin-bottom: 30px;
   }
-  
+
   .stats-section .stat-card {
-    padding: 16px;
-  }
-  
-  .stats-section .stat-icon-wrapper {
-    margin-bottom: 16px;
+    padding: 20px 14px;
   }
 }

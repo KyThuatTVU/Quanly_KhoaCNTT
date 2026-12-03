@@ -7,60 +7,134 @@
   <link rel="icon" type="image/jpeg" href="assets/images/sit.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/admin-login.css" />
 </head>
 <body class="login-body">
 
-<div class="login-card">
-  <!-- Logo -->
-  <div class="logo-block">
-    <img src="assets/images/sit.jpg" alt="Logo TVU" class="logo-img" onerror="this.style.display='none'">
-    <div class="logo-title">
-      <strong>TRƯỜNG ĐẠI HỌC TRÀ VINH</strong>
-      <span>KHOA CÔNG NGHỆ THÔNG TIN</span>
-    </div>
+  <div class="auth-split-shell">
+    <!-- Left Brand Panel (5fr - Deep Botanical Teal with Subtle Polka Pattern) -->
+    <aside class="auth-brand-panel">
+      <div class="auth-brand-inner">
+        <div class="auth-brand-badge">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0c-.69 0-1.843.265-2.928.56-1.11.3-2.229.655-2.887.87a1.54 1.54 0 0 0-1.044 1.262c-.596 4.477.787 7.795 2.465 9.99a11.8 11.8 0 0 0 2.517 2.453c.386.273.744.482 1.048.625.28.132.581.24.829.24s.548-.108.829-.24a7 7 0 0 0 1.048-.625 11.8 11.8 0 0 0 2.517-2.453c1.678-2.195 3.061-5.513 2.465-9.99a1.54 1.54 0 0 0-1.044-1.263 63 63 0 0 0-2.887-.87C9.843.266 8.69 0 8 0m2.146 5.146a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793z"/>
+          </svg>
+          <span>Cổng quản trị nội bộ</span>
+        </div>
+
+        <div class="auth-brand-logo-row">
+          <img src="assets/images/sit.jpg" alt="Logo TVU" class="auth-brand-logo" onerror="this.style.display='none'">
+          <div class="auth-brand-names">
+            <strong>TRƯỜNG ĐẠI HỌC TRÀ VINH</strong>
+            <span>KHOA CÔNG NGHỆ THÔNG TIN</span>
+          </div>
+        </div>
+
+        <h2 class="auth-hero-title">Hệ thống quản trị nội dung Khoa CNTT</h2>
+        <p class="auth-hero-desc">
+          Điều phối tập trung nhân sự, chương trình đào tạo, nghiên cứu khoa học và tin tức truyền thông trên cùng một không gian làm việc tinh gọn.
+        </p>
+
+        <ul class="auth-feature-list">
+          <li>
+            <span class="auth-feature-dot"></span>
+            <span>Xác thực Google OAuth an toàn theo phân quyền</span>
+          </li>
+          <li>
+            <span class="auth-feature-dot"></span>
+            <span>Đồng bộ dữ liệu trực tiếp ra cổng thông tin công khai</span>
+          </li>
+          <li>
+            <span class="auth-feature-dot"></span>
+            <span>Lưu bản nháp tự động và giám sát trạng thái hệ thống</span>
+          </li>
+        </ul>
+
+        <div class="auth-brand-footer">
+          © 2026 School of Information Technology — Tra Vinh University
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Form Panel (7fr - Warm Cream Canvas) -->
+    <main class="auth-form-panel">
+      <div class="login-card">
+        <!-- Mobile Logo Header (Visible on smaller screens) -->
+        <div class="logo-block">
+          <img src="assets/images/sit.jpg" alt="Logo TVU" class="logo-img" onerror="this.style.display='none'">
+          <div class="logo-title">
+            <strong>TRƯỜNG ĐẠI HỌC TRÀ VINH</strong>
+            <span>KHOA CÔNG NGHỆ THÔNG TIN</span>
+          </div>
+        </div>
+
+        <div class="login-card-head">
+          <h1 class="portal-heading">Đăng nhập quản trị</h1>
+          <p class="portal-desc">Sử dụng tài khoản Google đã được cấp quyền quản trị để truy cập bảng điều khiển.</p>
+        </div>
+
+        <!-- Lỗi từ URL param (Giữ nguyên ID #errorBox) -->
+        <div class="error-box" id="errorBox" role="alert"></div>
+
+        <!-- Nút Google Login (Giữ nguyên ID #btnGoogle, href & onclick) -->
+        <a href="/auth/google" class="btn-google" id="btnGoogle" onclick="this.classList.add('loading')">
+          <svg class="google-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span class="btn-text">Tiếp tục với Google</span>
+          <span class="loading-dots">Đang xác thực...</span>
+        </a>
+
+        <div class="notice-desc">
+          Chỉ tài khoản quản trị được cấp quyền mới có thể truy cập hệ thống.
+        </div>
+
+        <div class="divider"><span>hoặc</span></div>
+
+        <div class="lecturer-link-section">
+          <span class="lecturer-link-label">Bạn là giảng viên Khoa CNTT?</span>
+          <a href="lecturer/login.html" class="btn-lecturer-login">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+              <polyline points="10 17 15 12 10 7"/>
+              <line x1="15" y1="12" x2="3" y2="12"/>
+            </svg>
+            <span>Đăng nhập cổng giảng viên</span>
+          </a>
+        </div>
+
+        <div class="login-info-card">
+          <div class="info-card-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <span>Lưu ý bảo mật</span>
+          </div>
+          <ul>
+            <li>Không chia sẻ tài khoản quản trị với người khác.</li>
+            <li>Đăng xuất sau khi kết thúc phiên làm việc.</li>
+            <li>Chỉ đăng nhập trên thiết bị đáng tin cậy.</li>
+          </ul>
+        </div>
+
+        <div class="login-back-home">
+          <a href="./" class="back-public-link">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+            <span>Quay về trang công khai</span>
+          </a>
+        </div>
+      </div>
+    </main>
   </div>
 
-  <h1 class="portal-heading">Đăng nhập quản trị</h1>
-  <p class="portal-desc">Đăng nhập bằng tài khoản Google được cấp quyền quản trị</p>
-
-  <!-- Lỗi từ URL param -->
-  <div class="error-box" id="errorBox"></div>
-
-  <!-- Nút Google Login -->
-  <a href="/auth/google" class="btn-google" id="btnGoogle" onclick="this.classList.add('loading')">
-    <!-- Google Icon SVG -->
-    <svg class="google-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 48 48">
-      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-    </svg>
-    <span class="btn-text">Tiếp tục với Google</span>
-    <span class="loading-dots">⟳ Đang xác thực...</span>
-  </a>
-
-  <div class="notice-desc">
-    Chỉ tài khoản quản trị được cấp quyền mới có thể truy cập hệ thống.
-  </div>
-
-  <div class="divider">hoặc</div>
-  
-  <div class="lecturer-link-section">
-    <span class="lecturer-link-label">Bạn là giảng viên?</span>
-    <a href="lecturer/login.html" class="btn-lecturer-login">Đăng nhập cổng giảng viên</a>
-  </div>
-
-  <div class="login-info-card">
-    <strong class="info-card-title">🔒 Lưu ý bảo mật</strong>
-    <p>• Không chia sẻ tài khoản quản trị với người khác.</p>
-    <p style="margin-top: 4px;">• Đăng xuất sau khi sử dụng xong.</p>
-    <p style="margin-top: 4px;">• Chỉ đăng nhập trên thiết bị đáng tin cậy.</p>
-  </div>
-</div>
-
-<script src="js/admin-login.js"></script>
+  <script src="js/admin-login.js"></script>
 </body>
 </html>

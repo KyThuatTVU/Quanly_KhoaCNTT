@@ -6,13 +6,16 @@
   <title>Chi tiết tin tức - Khoa CNTT</title>
   
   <!-- CSS -->
-  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/news-detail.css">
   
   <!-- Favicon -->
   <link rel="icon" href="../assets/images/logo.png" type="image/png">
 </head>
-<body>
+<body class="has-tech-grid">
+  <!-- IT Square Tech Grid Background Canvas -->
+  <canvas class="tech-grid-canvas" id="techGridCanvas" aria-hidden="true"></canvas>
+
   <!-- Navigation -->
   <navbar-component></navbar-component>
   
@@ -23,6 +26,10 @@
   <footer-component></footer-component>
   
   <!-- Scripts -->
+  <script type="module">
+    import { initTechGrid } from '../js/utils/techGrid.js';
+    initTechGrid();
+  </script>
   <script type="module" src="../js/components/navbar.js"></script>
   <script type="module" src="../js/components/newsDetail.js"></script>
   <script type="module" src="../js/components/footer.js"></script>

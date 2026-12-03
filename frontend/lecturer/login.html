@@ -7,75 +7,166 @@
   <link rel="icon" type="image/jpeg" href="../assets/images/sit.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css" />
-  <link rel="stylesheet" href="css/lecturer.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/admin-login.css" />
 </head>
 <body class="login-body">
 
-<div class="login-card">
-  <!-- Logo -->
-  <div class="logo-block">
-    <img src="../assets/images/sit.jpg" alt="Logo Khoa CNTT TVU" class="logo-img" onerror="this.style.display='none'">
-    <div class="logo-title">
-      <strong>KHOA CÔNG NGHỆ THÔNG TIN</strong>
-      <span>TRƯỜNG ĐẠI HỌC TRÀ VINH</span>
-    </div>
-  </div>
-
-  <!-- Tiêu đề -->
-  <h1 class="portal-heading">Cổng Đăng nhập Giảng viên</h1>
-  <p class="portal-desc">Đăng nhập để quản lý thông tin hồ sơ cá nhân</p>
-
-  <!-- Thông báo lỗi/thành công -->
-  <div id="alertBox" class="alert-box"></div>
-
-  <!-- Form đăng nhập -->
-  <form id="loginForm" autocomplete="off">
-    <div class="form-group">
-      <label class="form-label" for="email">Email</label>
-      <input type="email" id="email" name="email" class="form-input"
-             placeholder="Nhập email giảng viên" required autocomplete="username" />
-    </div>
-
-    <div class="form-group" style="margin-top: 16px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-        <label class="form-label" for="password" style="margin-bottom: 0;">Mật khẩu</label>
-        <a href="forgot-password.html" class="forgot-link">Quên mật khẩu?</a>
-      </div>
-      <div class="password-wrapper">
-        <input type="password" id="password" name="password" class="form-input"
-               placeholder="Nhập mật khẩu" required autocomplete="current-password"
-               style="padding-right: 48px;" />
-        <button type="button" class="toggle-password" id="togglePassword" title="Hiện/Ẩn mật khẩu">
-          <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-            <circle cx="12" cy="12" r="3"/>
+  <div class="auth-split-shell">
+    <!-- Left Brand Panel (5fr - Deep Botanical Teal with Subtle Polka Pattern) -->
+    <aside class="auth-brand-panel">
+      <div class="auth-brand-inner">
+        <div class="auth-brand-badge">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.5 3.5a.5.5 0 0 0 .025.917l7.5 3a.5.5 0 0 0 .372 0L14 7.14V13a1 1 0 0 0-1 1v2h3v-2a1 1 0 0 0-1-1V6.739l.686-.275a.5.5 0 0 0 .025-.917z"/>
+            <path d="M4.176 9.032a.5.5 0 0 0-.656.327l-.5 1.7a.5.5 0 0 0 .294.605l4.5 1.8a.5.5 0 0 0 .372 0l4.5-1.8a.5.5 0 0 0 .294-.605l-.5-1.7a.5.5 0 0 0-.656-.327L8 10.466z"/>
           </svg>
-        </button>
+          <span>Cổng thông tin Giảng viên</span>
+        </div>
+
+        <div class="auth-brand-logo-row">
+          <img src="../assets/images/sit.jpg" alt="Logo Khoa CNTT TVU" class="auth-brand-logo" onerror="this.style.display='none'">
+          <div class="auth-brand-names">
+            <strong>TRƯỜNG ĐẠI HỌC TRÀ VINH</strong>
+            <span>KHOA CÔNG NGHỆ THÔNG TIN</span>
+          </div>
+        </div>
+
+        <h2 class="auth-hero-title">Không gian quản lý hồ sơ học thuật Giảng viên</h2>
+        <p class="auth-hero-desc">
+          Chủ động cập nhật lý lịch khoa học, đề tài nghiên cứu, bài báo, giáo trình và quá trình hướng dẫn sinh viên đồng bộ trực tiếp lên cổng thông tin Khoa.
+        </p>
+
+        <ul class="auth-feature-list">
+          <li>
+            <span class="auth-feature-dot"></span>
+            <span>Cập nhật hồ sơ giảng viên và ảnh đại diện nhanh chóng</span>
+          </li>
+          <li>
+            <span class="auth-feature-dot"></span>
+            <span>Quản lý đề tài NCKH, bài báo, dự án và sách giáo trình</span>
+          </li>
+          <li>
+            <span class="auth-feature-dot"></span>
+            <span>Bảo mật phiên đăng nhập và hỗ trợ đổi mật khẩu tức thì</span>
+          </li>
+        </ul>
+
+        <div class="auth-brand-footer">
+          © 2026 School of Information Technology — Tra Vinh University
+        </div>
       </div>
-    </div>
+    </aside>
 
-    <button type="submit" class="btn-login" id="btnLogin">
-      <div class="spinner" id="spinner"></div>
-      <span id="btnText">Đăng nhập</span>
-    </button>
-  </form>
+    <!-- Right Form Panel (7fr - Warm Cream Canvas) -->
+    <main class="auth-form-panel">
+      <div class="login-card">
+        <!-- Mobile Logo Header (Visible below 992px) -->
+        <div class="logo-block">
+          <img src="../assets/images/sit.jpg" alt="Logo Khoa CNTT TVU" class="logo-img" onerror="this.style.display='none'">
+          <div class="logo-title">
+            <strong>TRƯỜNG ĐẠI HỌC TRÀ VINH</strong>
+            <span>KHOA CÔNG NGHỆ THÔNG TIN</span>
+          </div>
+        </div>
 
-  <div class="divider">hoặc</div>
-  
-  <div class="admin-link-section">
-    <span class="admin-link-label">Bạn là quản trị viên?</span>
-    <a href="../admin-login.html" class="btn-admin-login">Đăng nhập Admin</a>
+        <div class="login-card-head">
+          <h1 class="portal-heading">Đăng nhập giảng viên</h1>
+          <p class="portal-desc">Sử dụng email giảng viên Khoa CNTT để quản lý thông tin hồ sơ cá nhân.</p>
+        </div>
+
+        <!-- Thông báo lỗi / thành công (Giữ nguyên ID #alertBox) -->
+        <div id="alertBox" class="alert-box" role="alert"></div>
+
+        <!-- Form đăng nhập (Giữ nguyên toàn bộ ID, name & submit flow) -->
+        <form id="loginForm" class="auth-form" autocomplete="off">
+          <div class="form-group">
+            <label class="form-label" for="email">
+              Email giảng viên <span class="required-mark">*</span>
+            </label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="form-input"
+              placeholder="vd: giangvien@tvu.edu.vn"
+              required
+              autocomplete="username"
+            />
+          </div>
+
+          <div class="form-group">
+            <div class="form-label-row">
+              <label class="form-label" for="password">
+                Mật khẩu <span class="required-mark">*</span>
+              </label>
+              <a href="forgot-password.html" class="forgot-link">Quên mật khẩu?</a>
+            </div>
+            <div class="password-wrapper">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                class="form-input"
+                placeholder="Nhập mật khẩu tài khoản"
+                required
+                autocomplete="current-password"
+              />
+              <button type="button" class="toggle-password" id="togglePassword" title="Hiện/Ẩn mật khẩu" aria-label="Hiện hoặc ẩn mật khẩu">
+                <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-login" id="btnLogin">
+            <div class="spinner" id="spinner" aria-hidden="true"></div>
+            <span id="btnText">Đăng nhập</span>
+          </button>
+        </form>
+
+        <div class="divider"><span>hoặc</span></div>
+
+        <div class="lecturer-link-section">
+          <span class="lecturer-link-label">Bạn là quản trị viên hệ thống?</span>
+          <a href="../admin-login.html" class="btn-lecturer-login">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            <span>Đăng nhập cổng quản trị</span>
+          </a>
+        </div>
+
+        <div class="login-info-card">
+          <div class="info-card-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <span>Lưu ý đăng nhập</span>
+          </div>
+          <ul>
+            <li>Hệ thống chỉ dành cho giảng viên Khoa CNTT — TVU.</li>
+            <li>Mật khẩu mặc định lần đầu là địa chỉ email của bạn.</li>
+            <li>Vui lòng đổi mật khẩu ngay sau lần đăng nhập đầu tiên.</li>
+          </ul>
+        </div>
+
+        <div class="login-back-home">
+          <a href="../" class="back-public-link">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+            <span>Quay về trang công khai</span>
+          </a>
+        </div>
+      </div>
+    </main>
   </div>
 
-  <div class="login-info-card">
-    <strong class="info-card-title">🔒 Lưu ý đăng nhập</strong>
-    <p>Hệ thống chỉ dành cho giảng viên Khoa CNTT — TVU.</p>
-    <p style="margin-top: 4px;">Mật khẩu mặc định lần đầu là địa chỉ email của bạn.</p>
-  </div>
-</div>
-
-<script type="module" src="js/lecturer-login.js"></script>
+  <script type="module" src="js/lecturer-login.js"></script>
 </body>
 </html>

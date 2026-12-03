@@ -8,12 +8,14 @@
  */
 
 import { CurriculumService } from '../services/curriculumService.js';
+import { mountTechBanner } from '../utils/techBanner.js';
 
 class CurriculumProgramComponent extends HTMLElement {
   constructor() {
     super();
     this.programs = [];
     this.activeProgramId = 1; // 1: CNTT, 2: AI
+    this._destroyBanner = null;
     
     // Program details states
     this.activeProgram = null;
@@ -518,6 +520,16 @@ class CurriculumProgramComponent extends HTMLElement {
 
       </div>
     `;
+
+    if (this._destroyBanner) this._destroyBanner();
+    this._destroyBanner = mountTechBanner(this.querySelector('.curr-banner'));
+  }
+
+  disconnectedCallback() {
+    if (this._destroyBanner) {
+      this._destroyBanner();
+      this._destroyBanner = null;
+    }
   }
 
   /**

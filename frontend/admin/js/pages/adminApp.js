@@ -144,48 +144,182 @@ class AdminApp {
   updateHeaderProfile(user) {
     if (!user) return;
     const avatarEl = document.getElementById('headerUserAvatar');
+    const initialsEl = document.getElementById('headerUserInitials');
     const nameEl = document.getElementById('headerUserName');
     const roleEl = document.getElementById('headerUserRole');
+    const ddNameEl = document.getElementById('dropdownUserName');
+    const ddRoleEl = document.getElementById('dropdownUserRole');
 
-    if (avatarEl && user.avatar_url) avatarEl.src = user.avatar_url;
+    const parts = String(user.ho_ten || 'AD').trim().split(/\s+/).filter(Boolean);
+    const initials = parts.length >= 2
+      ? (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase()
+      : (parts[0] || 'AD').slice(0, 2).toUpperCase();
+
+    if (initialsEl) initialsEl.textContent = initials;
+    if (avatarEl && user.avatar_url) {
+      avatarEl.style.display = 'block';
+      avatarEl.src = user.avatar_url;
+    }
     if (nameEl) nameEl.textContent = user.ho_ten;
     if (roleEl) roleEl.textContent = user.quyen_han;
+    if (ddNameEl) ddNameEl.textContent = user.ho_ten;
+    if (ddRoleEl) ddRoleEl.textContent = user.quyen_han;
+    this.updateTopbarGreeting(user.ho_ten);
+  }
+
+  updateTopbarGreeting(userName = '') {
+    const greetingEl = document.getElementById('adminGreetingDate');
+    if (!greetingEl) return;
+    const now = new Date();
+    const hour = now.getHours();
+    const salutation = hour < 12 ? 'Chào buổi sáng' : (hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối');
+    const dateStr = now.toLocaleDateString('vi-VN', {
+      weekday: 'long',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+    const who = userName ? `, ${userName}` : '';
+    greetingEl.textContent = `${salutation}${who} · ${dateStr}`;
+  }
+
+  updateDirtyUiState() {
+    const dirty = this.isFormDirty();
+    const submitBtn = document.getElementById('btnSubmitModal');
+    const hintEl = document.getElementById('modalDirtyHint');
+    if (submitBtn) {
+      submitBtn.classList.toggle('is-dirty', dirty);
+    }
+    if (hintEl) {
+      hintEl.classList.toggle('is-dirty', dirty);
+      hintEl.textContent = dirty
+        ? 'Có thay đổi chưa lưu — nhấn Lưu thay đổi để cập nhật'
+        : 'Kiểm tra các trường đánh dấu (*) trước khi lưu';
+    }
+  }
+
+  syncBottomNavActive(navKey) {
+    const bottomBtns = document.querySelectorAll('#mobileBottomNav [data-bottom-nav]');
+    bottomBtns.forEach(btn => {
+      const target = btn.getAttribute('data-bottom-nav');
+      const isMatch =
+        target === navKey ||
+        (target === 'lecturers' && ['deans', 'lecturers', 'visitingLecturers', 'staffGroups', 'staffProfiles'].includes(navKey)) ||
+        (target === 'undergradPrograms' && navKey.startsWith('undergrad'));
+      btn.classList.toggle('active', isMatch);
+    });
   }
 
   bindGlobalEvents() {
+    this.updateTopbarGreeting();
+
+    const moonIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+    const sunIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
+
     const themeBtn = document.getElementById('themeToggleBtn');
     if (themeBtn) {
-      themeBtn.textContent = document.body.classList.contains('dark-theme') ? '☀️' : '🌙';
+      themeBtn.innerHTML = document.body.classList.contains('dark-theme') ? sunIcon : moonIcon;
       themeBtn.addEventListener('click', () => {
         document.body.classList.toggle('dark-theme');
         const isDark = document.body.classList.contains('dark-theme');
-        themeBtn.textContent = isDark ? '☀️' : '🌙';
+        themeBtn.innerHTML = isDark ? sunIcon : moonIcon;
       });
     }
 
     const mobileBtn = document.getElementById('mobileSidebarToggle');
     const sidebar = document.getElementById('adminSidebar');
     const overlay = document.getElementById('mobileSidebarOverlay');
-    
+
+    const openMobileDrawer = () => {
+      if (sidebar) sidebar.classList.add('mobile-open');
+      if (overlay) overlay.classList.add('active');
+    };
+    const closeMobileDrawer = () => {
+      if (sidebar) sidebar.classList.remove('mobile-open');
+      if (overlay) overlay.classList.remove('active');
+    };
+
     if (mobileBtn && sidebar) {
       mobileBtn.addEventListener('click', () => {
-        sidebar.classList.toggle('mobile-open');
-        if (overlay) {
-          overlay.classList.toggle('active');
+        if (window.innerWidth <= 991) {
+          sidebar.classList.toggle('mobile-open');
+          if (overlay) overlay.classList.toggle('active');
+        } else {
+          document.body.classList.toggle('sidebar-collapsed');
         }
       });
     }
-    
+
     // Close sidebar when clicking overlay
     if (overlay && sidebar) {
-      overlay.addEventListener('click', () => {
-        sidebar.classList.remove('mobile-open');
-        overlay.classList.remove('active');
+      overlay.addEventListener('click', closeMobileDrawer);
+    }
+
+    // Account pill dropdown toggle
+    const accountTrigger = document.getElementById('adminUserProfile');
+    const accountMenu = document.getElementById('accountDropdownMenu');
+    if (accountTrigger && accountMenu) {
+      accountTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = accountMenu.classList.toggle('open');
+        accountTrigger.setAttribute('aria-expanded', String(isOpen));
       });
     }
 
-    // Intercept sidebar navigation to block if form is dirty
+    // Mobile Bottom Navigation Bar handlers
+    const bottomMenuBtn = document.getElementById('mobileBottomMenuBtn');
+    if (bottomMenuBtn) {
+      bottomMenuBtn.addEventListener('click', () => {
+        if (sidebar && sidebar.classList.contains('mobile-open')) {
+          closeMobileDrawer();
+        } else {
+          openMobileDrawer();
+        }
+      });
+    }
+
+    // Hide mobile bottom nav automatically when virtual keyboard opens
+    if (window.visualViewport) {
+      const baseHeight = window.innerHeight;
+      window.visualViewport.addEventListener('resize', () => {
+        const isKeyboard = window.visualViewport.height < baseHeight * 0.78;
+        document.body.classList.toggle('keyboard-open', isKeyboard);
+      });
+    }
+
+    // Intercept sidebar, bottom nav & dropdown navigation
     document.addEventListener('click', (e) => {
+      if (accountMenu && accountMenu.classList.contains('open')) {
+        if (!accountMenu.contains(e.target) && (!accountTrigger || !accountTrigger.contains(e.target))) {
+          accountMenu.classList.remove('open');
+          if (accountTrigger) accountTrigger.setAttribute('aria-expanded', 'false');
+        }
+      }
+
+      const quickNavBtn = e.target.closest('[data-quick-nav]');
+      if (quickNavBtn) {
+        const key = quickNavBtn.getAttribute('data-quick-nav');
+        if (accountMenu) accountMenu.classList.remove('open');
+        if (accountTrigger) accountTrigger.setAttribute('aria-expanded', 'false');
+        if (key) this.navigate(key);
+        return;
+      }
+
+      const bottomNavBtn = e.target.closest('#mobileBottomNav [data-bottom-nav]');
+      if (bottomNavBtn) {
+        const key = bottomNavBtn.getAttribute('data-bottom-nav');
+        if (key) {
+          if (this.isFormDirty()) {
+            if (!confirm("Bạn có dữ liệu chưa được lưu trong biểu mẫu. Bạn có chắc chắn muốn rời khỏi trang không?")) {
+              return;
+            }
+          }
+          closeMobileDrawer();
+          this.navigate(key);
+        }
+        return;
+      }
+
       const navItem = e.target.closest('.nav-menu-item');
       if (navItem) {
         const key = navItem.getAttribute('data-nav');
@@ -196,8 +330,7 @@ class AdminApp {
             }
           }
           this.navigate(key);
-          if (sidebar) sidebar.classList.remove('mobile-open');
-          if (overlay) overlay.classList.remove('active');
+          closeMobileDrawer();
         }
       }
 
@@ -215,18 +348,16 @@ class AdminApp {
 
       const sidebarCloseBtn = e.target.closest('#sidebarCloseBtn');
       if (sidebarCloseBtn && sidebar) {
-        sidebar.classList.remove('mobile-open');
-        if (overlay) overlay.classList.remove('active');
+        closeMobileDrawer();
       }
 
       // Close sidebar when clicking outside on mobile (backup - overlay handles this now)
       if (sidebar && sidebar.classList.contains('mobile-open')) {
         const isClickInsideSidebar = sidebar.contains(e.target);
-        const isClickToggle = e.target.closest('#mobileSidebarToggle');
+        const isClickToggle = e.target.closest('#mobileSidebarToggle') || e.target.closest('#mobileBottomMenuBtn');
         const isClickOverlay = overlay && overlay.contains(e.target);
         if (!isClickInsideSidebar && !isClickToggle && !isClickOverlay) {
-          sidebar.classList.remove('mobile-open');
-          if (overlay) overlay.classList.remove('active');
+          closeMobileDrawer();
         }
       }
     });
@@ -267,6 +398,7 @@ class AdminApp {
     document.addEventListener('input', (e) => {
       if (e.target && e.target.closest && e.target.closest('#adminDynamicForm')) {
         this.debouncedSaveDraft();
+        this.updateDirtyUiState();
         // Dynamic preview for URL image paste/typing
         if (e.target.id) {
           const previewEl = document.getElementById(`preview_${e.target.id}`);
@@ -282,6 +414,7 @@ class AdminApp {
       if (e.target && e.target.type === 'file') return;
       if (e.target && e.target.closest && e.target.closest('#adminDynamicForm')) {
         this.saveFormDraft();
+        this.updateDirtyUiState();
         // Dynamic preview for selection/dropdown modifications
         if (e.target.id) {
           const previewEl = document.getElementById(`preview_${e.target.id}`);
@@ -378,7 +511,8 @@ class AdminApp {
               previewEl.style.display = 'block';
             }
             this.saveFormDraft(); // Lưu ngay vào bản nháp khi upload thành công!
-            this.showToast('Tải ảnh lên thành công! ✅', 'success');
+            this.updateDirtyUiState();
+            this.showToast('Tải ảnh lên thành công!', 'success');
           } else {
             throw new Error(result.error || 'Tải lên thất bại!');
           }
@@ -400,6 +534,7 @@ class AdminApp {
   async navigate(navKey) {
     this.currentNav = navKey;
     renderAdminSidebar(navKey);
+    this.syncBottomNavActive(navKey);
 
     // Reset modal states when changing section
     this.editingId = null;

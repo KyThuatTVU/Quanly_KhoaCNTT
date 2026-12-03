@@ -21,12 +21,26 @@ import adminRoutes         from './modules/admin/routes/admin.routes.js';
 import publicRoutes        from './modules/admin/routes/public.routes.js';
 import { requireAdmin }    from './modules/auth/middleware/requireAdmin.js';
 import { notFoundHandler, globalErrorHandler } from './common/errors/errorHandler.js';
+import {
+  assertSafeProductionConfig,
+  securityHeadersMiddleware,
+  csrfOriginGuard
+} from './common/utils/security.js';
 import logger              from './logs/winston.js';
+
+// Fail-Fast Production Security Guard (Chuyên đề 4 Mục 2.2)
+assertSafeProductionConfig(config);
 
 const app = express();
 
+// Ẩn dấu vết framework Express (X-Powered-By)
+app.disable('x-powered-by');
+
 // Tin tưởng proxy (Nginx) để lấy đúng IP và Hostname của client
 app.set('trust proxy', true);
+
+// ── HTTP Security Headers (Chuyên đề 1 & 4) ───────────────────────────────────
+app.use(securityHeadersMiddleware);
 
 // ── CORS ──────────────────────────────────────────────────────────────────────
 app.use(cors({
@@ -112,20 +126,20 @@ const publicApiLimiter = rateLimit({
 
 // ── Routes ────────────────────────────────────────────────────────────────────
 
-// Auth routes (áp dụng authApiLimiter CHÍNH XÁC vào các đường dẫn xác thực /auth và /api/auth)
+// Auth routes (áp dụng authApiLimiter + CSRF Origin Guard cho các endpoint thay đổi trạng thái)
 app.use('/auth',                    authApiLimiter);
-app.use('/api/auth',                authApiLimiter);
+app.use('/api/auth',                authApiLimiter, csrfOriginGuard);
 app.use('/',                        adminAuthRoutes);
 app.use('/api/auth/lecturer',       lecturerAuthRoutes);
 
-// Lecturer profile routes (cần đăng nhập GV)
-app.use('/api/lecturer',            lecturerRoutes);
+// Lecturer profile routes (cần đăng nhập GV + CSRF Origin Guard)
+app.use('/api/lecturer',            csrfOriginGuard, lecturerRoutes);
 
-// Public read routes (không cần login, bảo vệ bởi cache 60s và publicApiLimiter)
+// Public read routes (không cần login, bảo vệ bởi cache phân tầng TTL và publicApiLimiter)
 app.use('/api/v1/public',           publicApiLimiter, publicRoutes);
 
-// Admin CRUD routes (BẢO VỆ bởi requireAdmin middleware)
-app.use('/api/v1/admin',            requireAdmin, adminRoutes);
+// Admin CRUD routes (BẢO VỆ bởi CSRF Origin Guard + requireAdmin middleware + RBAC)
+app.use('/api/v1/admin',            csrfOriginGuard, requireAdmin, adminRoutes);
 
 // Health-check (public)
 app.get('/', (_req, res) => {

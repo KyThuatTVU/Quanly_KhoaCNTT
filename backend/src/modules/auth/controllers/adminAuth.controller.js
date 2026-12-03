@@ -1,6 +1,8 @@
 /**
  * src/modules/auth/controllers/adminAuth.controller.js
- * HTTP handlers cho Admin Google OAuth authentication
+ * HTTP handlers cho Admin Google OAuth authentication.
+ * Hardened: Session Regeneration (anti-Session Fixation), đúng tên cookie tvu.sid,
+ * và escape URL an toàn khi redirect.
  */
 import passport from 'passport';
 import { AdminAuthService } from '../services/adminAuth.service.js';
@@ -47,15 +49,19 @@ export const AdminAuthController = {
 
   /**
    * GET /auth/google/callback
-   * Google OAuth callback — xử lý sau khi xác thực
+   * Google OAuth callback — tái tạo session ID mới chống Session Fixation
    */
   async googleCallback(req, res) {
-    // Passport đã xác thực và gán req.user từ passport strategy
+    const adminLoginUrl = getFrontendUrl(req, '/admin-login');
+    const dashboardUrl = getFrontendUrl(req, '/admin/');
+
     try {
       const admin = req.user;
+      if (!admin) {
+        return res.redirect(`${adminLoginUrl}?error=auth_failed`);
+      }
 
-      // Lưu vào session
-      req.session.adminUser = {
+      const adminUserData = {
         id:        admin.id,
         email:     admin.email,
         hoTen:     admin.ho_ten,
@@ -64,17 +70,25 @@ export const AdminAuthController = {
         trangThai: admin.trang_thai
       };
 
-      req.session.save((err) => {
-        const adminLoginUrl = getFrontendUrl(req, '/admin-login');
-        const dashboardUrl = getFrontendUrl(req, '/admin/');
-
-        if (err) {
-          console.error('[AdminAuth] Lỗi lưu session:', err);
+      // Regenerate session ID after authentication to prevent Session Fixation
+      req.session.regenerate((regenErr) => {
+        if (regenErr) {
+          console.error('[AdminAuth] Lỗi tái tạo session:', regenErr);
           return res.redirect(`${adminLoginUrl}?error=session_error`);
         }
-        // Dùng HTML redirect thay vì HTTP 302 để đảm bảo cookie được ghi trước khi browser chuyển trang
-        res.send(`<!DOCTYPE html>
-<html>
+
+        req.session.adminUser = adminUserData;
+
+        req.session.save((saveErr) => {
+          if (saveErr) {
+            console.error('[AdminAuth] Lỗi lưu session:', saveErr);
+            return res.redirect(`${adminLoginUrl}?error=session_error`);
+          }
+          // Safe JSON-encoded redirect URL (prevents reflected XSS via Host header)
+          const safeUrlLiteral = JSON.stringify(dashboardUrl);
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          res.send(`<!DOCTYPE html>
+<html lang="vi">
 <head>
   <meta charset="utf-8">
   <title>Đăng nhập thành công...</title>
@@ -82,21 +96,21 @@ export const AdminAuthController = {
 <body>
   <p>Đang chuyển hướng vào Dashboard...</p>
   <script>
-    window.location.replace('${dashboardUrl}');
+    window.location.replace(${safeUrlLiteral});
   </script>
 </body>
 </html>`);
+        });
       });
     } catch (err) {
       console.error('[AdminAuth] Lỗi callback:', err);
-      const adminLoginUrl = getFrontendUrl(req, '/admin-login');
       res.redirect(`${adminLoginUrl}?error=auth_failed`);
     }
   },
 
   /**
    * POST /api/auth/admin/logout
-   * Đăng xuất admin — xóa session
+   * Đăng xuất admin — hủy session & xóa đúng cookie 'tvu.sid'
    */
   async logout(req, res) {
     const adminId = req.session?.adminUser?.id;
@@ -109,7 +123,12 @@ export const AdminAuthController = {
       if (err) {
         console.error('[AdminAuth] Lỗi xóa session:', err);
       }
-      res.clearCookie('connect.sid');
+      res.clearCookie('tvu.sid', {
+        path: '/',
+        httpOnly: true,
+        secure: config.app.env === 'production',
+        sameSite: config.app.env === 'production' ? 'lax' : false
+      });
       res.json({ success: true, message: 'Đăng xuất thành công.', redirectTo: config.frontend.adminLogin });
     });
   },

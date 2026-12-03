@@ -169,40 +169,43 @@
 }
 
 .curr-meta-card-3d {
-  background: linear-gradient(180deg, #ffffff 0%, #f6faff 100%);
-  border: 1px solid rgba(219, 234, 254, 0.85);
-  border-top: 1.5px solid rgba(255, 255, 255, 0.95);
-  border-left: 1.5px solid rgba(255, 255, 255, 0.95);
-  border-radius: 20px;
-  padding: 24px 20px;
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(15, 41, 74, 0.08);
+  border-top: 3.5px solid #1254a8;
+  border-radius: 18px;
+  padding: 22px 18px;
   text-align: center;
-  box-shadow: 0 14px 28px -10px rgba(15, 111, 255, 0.1), inset 0 1px 0 rgba(255,255,255,0.85);
-  transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
-  border-bottom: 4px solid #0f6fff;
+  box-shadow:
+    0 2px 6px rgba(14, 42, 77, 0.04),
+    0 10px 26px rgba(14, 42, 77, 0.06);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .curr-meta-card-3d:hover {
-  transform: translateY(-5px) scale(1.02);
-  border-color: rgba(15, 111, 255, 0.25);
-  box-shadow: 0 16px 30px rgba(15, 111, 255, 0.1);
+  transform: translateY(-4px);
+  border-color: rgba(18, 84, 168, 0.28);
+  border-top-color: #1254a8;
+  box-shadow:
+    0 4px 10px rgba(14, 42, 77, 0.06),
+    0 16px 32px rgba(14, 42, 77, 0.10);
 }
 
 .curr-meta-card-3d .meta-val {
-  font-family: var(--font-logo-vn);
-  font-size: 24px;
-  font-weight: 900;
-  color: #0f2d59;
+  font-family: var(--font-heading, 'Quicksand', sans-serif);
+  font-size: 23px;
+  font-weight: 800;
+  color: #0e2a4d;
   line-height: 1.2;
   margin-bottom: 6px;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.02em;
 }
 
 .curr-meta-card-3d .meta-label {
-  font-family: var(--font-logo-vn);
-  font-size: 11px;
-  font-weight: 850;
+  font-family: var(--font-body, 'Quicksand', sans-serif);
+  font-size: 11.5px;
+  font-weight: 700;
   color: #64748b;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.05em;
 }
 
 /* --------------------------------------------------------------------------
@@ -226,24 +229,25 @@
 
 /* General card wrapper */
 .curr-card-3d {
-  background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
-  border: 1px solid #e5eef8;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.95);
-  border-left: 1.5px solid rgba(255, 255, 255, 0.95);
-  border-radius: 26px;
-  padding: 36px;
-  box-shadow: 0 18px 40px rgba(15, 45, 89, 0.05);
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(15, 41, 74, 0.08);
+  border-radius: 18px;
+  padding: 30px 32px;
+  box-shadow:
+    0 2px 6px rgba(14, 42, 77, 0.04),
+    0 10px 26px rgba(14, 42, 77, 0.05);
   height: auto;
 }
 
 .curr-section-title {
-  font-family: var(--font-logo-vn);
-  font-size: 22px;
-  font-weight: 900;
-  color: #0f2d59;
-  margin: 0 0 24px;
+  font-family: var(--font-heading, 'Quicksand', sans-serif);
+  font-size: 21px;
+  font-weight: 800;
+  color: #0e2a4d;
+  margin: 0 0 22px;
   position: relative;
   padding-bottom: 12px;
+  letter-spacing: -0.01em;
 }
 
 .curr-section-title::after {
@@ -251,10 +255,10 @@
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 45px;
-  height: 4.5px;
-  background: linear-gradient(90deg, #0f6fff, #00b4d8);
-  border-radius: 2px;
+  width: 48px;
+  height: 3.5px;
+  background-color: #1254a8;
+  border-radius: 999px;
 }
 
 .curr-text {

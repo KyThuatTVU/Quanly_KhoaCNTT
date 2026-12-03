@@ -24,6 +24,7 @@ export function globalErrorHandler(err, req, res, next) {
   // Determine status code and message
   const statusCode = err.statusCode || 500;
   const isOperational = err.isOperational || false;
+  const isDatabaseError = Boolean(err.sqlState || err.sqlMessage || err.sql || (err.code && String(err.code).startsWith('ER_')));
 
   // Lỗi 404: Route không tồn tại (thường do bot trên internet quét /v2/, /.env hoặc gõ sai URL)
   // Chỉ cảnh báo nhẹ, không in cả đống stack trace đỏ rực làm rối log
@@ -37,8 +38,17 @@ export function globalErrorHandler(err, req, res, next) {
     });
   }
 
+  // Never leak raw SQL/DB schema details to clients (even in development)
+  if (isDatabaseError) {
+    console.error('🔴 [DB ERROR]', { code: err.code, sqlState: err.sqlState, message: err.message });
+    return res.status(500).json({
+      success: false,
+      error: 'Lỗi xử lý cơ sở dữ liệu. Vui lòng thử lại sau.'
+    });
+  }
+
   if (process.env.NODE_ENV === 'development') {
-    // In development, expose full stack trace cho các lỗi 500 thực sự
+    // In development, expose stack trace cho các lỗi 500 thực sự
     console.error('🔴 [ERROR]', err);
     return res.status(statusCode).json({
       success: false,
@@ -56,8 +66,8 @@ export function globalErrorHandler(err, req, res, next) {
     });
   }
 
-  // Unexpected programmer error: log and send generic message
-  console.error('🔴 [UNEXPECTED ERROR]', err);
+  // Unexpected programmer error: log only for status >= 500 and send generic message
+  console.error('🔴 [UNEXPECTED ERROR]', err.message);
   return res.status(500).json({
     success: false,
     error: 'Lỗi hệ thống nội bộ. Vui lòng thử lại sau.'

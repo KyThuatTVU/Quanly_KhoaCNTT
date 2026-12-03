@@ -8,6 +8,7 @@
  */
 
 import { ResearchService } from '../services/researchService.js';
+import { mountTechBanner } from '../utils/techBanner.js';
 
 class ResearchPageComponent extends HTMLElement {
   constructor() {
@@ -16,6 +17,14 @@ class ResearchPageComponent extends HTMLElement {
     this.topics = [];
     this.publications = [];
     this.contacts = [];
+    this._destroyBanner = null;
+  }
+
+  disconnectedCallback() {
+    if (this._destroyBanner) {
+      this._destroyBanner();
+      this._destroyBanner = null;
+    }
   }
 
   connectedCallback() {
@@ -212,6 +221,9 @@ class ResearchPageComponent extends HTMLElement {
 
       </div>
     `;
+
+    if (this._destroyBanner) this._destroyBanner();
+    this._destroyBanner = mountTechBanner(this.querySelector('.res-banner'));
   }
 }
 

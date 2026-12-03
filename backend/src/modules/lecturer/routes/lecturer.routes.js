@@ -3,11 +3,23 @@
  * Routes cho Giảng viên — tất cả đều cần xác thực
  */
 import { Router }             from 'express';
+import rateLimit              from 'express-rate-limit';
 import { LecturerController } from '../controllers/lecturer.controller.js';
 import { requireLecturer }    from '../../auth/middleware/requireLecturer.js';
 import { uploadSingle }       from '../../../middleware/upload.middleware.js';
 
 const router = Router();
+
+const lecturerUploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Bạn đã tải ảnh lên quá nhiều lần. Vui lòng thử lại sau 15 phút.'
+  }
+});
 
 // Tất cả routes đều cần đăng nhập
 router.use(requireLecturer);
@@ -25,7 +37,7 @@ router.put('/my/:entity/:id', LecturerController.updateMyEntityItem);
 router.delete('/my/:entity/:id', LecturerController.deleteMyEntityItem);
 
 // POST /api/lecturer/upload   → Upload ảnh đại diện bản thân
-router.post('/upload', uploadSingle, async (req, res) => {
+router.post('/upload', lecturerUploadLimiter, uploadSingle, async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ success: false, message: 'Vui lòng chọn một file ảnh để tải lên!' });

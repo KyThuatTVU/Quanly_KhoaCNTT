@@ -254,19 +254,28 @@ export async function renderEntityPanel(container, entityKey) {
            displayTitle = item.ho_ten || item.ten_bai_bao || item.tieu_de || item.ten_de_tai || item.ten_nganh || item.ten_slide || item.ten || item.name || this.getFallbackTitle(entityKey, item);
           displaySub = item.chuc_vu || item.nam_hoan_thanh || item.ngay_dang || item.ma_tuyen_sinh || item.email || item.vai_tro || item.cap_de_tai || item.danh_sach_to_hop || '';
       }
-       const matchedStaff = entityKey === 'lecturerAccounts' ? this.staffList.find(s => s.id === item.nhan_vien_id) : null;
+      const matchedStaff = entityKey === 'lecturerAccounts' ? this.staffList.find(s => s.id === item.nhan_vien_id) : null;
       const rawImg = (matchedStaff ? matchedStaff.anh_ca_nhan_url : null) || item.anh_ca_nhan_url || item.hinh_anh_url || item.file_anh_url || item.logo_url || item.src_chinh || item.avatar_url || null;
       const img = this.formatAdminImgUrl(rawImg);
-      
+      const cleanName = String(displayTitle || '').replace(/^\[[^\]]+\]\s*/, '').trim();
+      const initials = cleanName
+        ? cleanName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase()
+        : `#${idx + 1}`;
+
       rowsHtml += `
         <tr>
           <td>${idx + 1}</td>
           <td>
             <div class="table-avatar-cell">
-              ${img ? `<img src="${img}" class="table-img" onerror="this.style.display='none'">` : ''}
+              <div class="table-avatar-circle">
+                ${img
+                  ? `<img src="${img}" class="table-img" alt="" onerror="this.remove()">`
+                  : `<span>${initials}</span>`
+                }
+              </div>
               <div>
-                <div style="font-weight:600;">${displayTitle}</div>
-                ${displaySub ? `<div style="font-size:0.78rem; color:var(--admin-text-muted);">${displaySub}</div>` : ''}
+                <div class="table-entity-title">${displayTitle}</div>
+                ${displaySub ? `<div class="table-entity-sub">${displaySub}</div>` : ''}
               </div>
             </div>
           </td>
@@ -274,8 +283,8 @@ export async function renderEntityPanel(container, entityKey) {
           <td>
             ${(() => {
               if (entityKey === 'lecturerAccounts') {
-                return item.trang_thai === 0 
-                  ? '<span class="badge-status danger">Khóa</span>' 
+                return item.trang_thai === 0
+                  ? '<span class="badge-status danger">Khóa</span>'
                   : '<span class="badge-status success">Hoạt động</span>';
               }
               if (item.is_new_profile) {
@@ -284,43 +293,78 @@ export async function renderEntityPanel(container, entityKey) {
               return '<span class="badge-status success">Hoạt động</span>';
             })()}
           </td>
-          <td>
+          <td class="col-actions">
             <div class="table-actions-cell">
-              <button type="button" class="btn-icon-action edit" data-id="${item.id}" title="Chỉnh sửa">✏️</button>
-              ${item.is_new_profile ? '' : `<button type="button" class="btn-icon-action delete" data-id="${item.id}" title="Xóa">🗑️</button>`}
+              <button type="button" class="btn-icon-action edit" data-id="${item.id}" title="Chỉnh sửa" aria-label="Chỉnh sửa">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+                <span>Sửa</span>
+              </button>
+              ${item.is_new_profile ? '' : `
+              <button type="button" class="btn-icon-action delete" data-id="${item.id}" title="Xóa" aria-label="Xóa">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+                <span>Xóa</span>
+              </button>`}
             </div>
           </td>
         </tr>
       `;
     });
   }
-   container.innerHTML = `
-    <div class="dashboard-panel">
-      <div class="section-toolbar">
+  const totalCount = this.currentEntityData.length;
+  container.innerHTML = `
+    <div class="dashboard-panel page-stack">
+      <!-- Page Header Row (Position #1: Title left, Primary CTA far right) -->
+      <div class="page-header-row">
         <div class="section-title-group">
-          <h2>${this.getNavLabel(entityKey)}</h2>
-          <p>Chỉnh sửa và cập nhật dữ liệu hiển thị trực tiếp trên trang chủ.</p>
+          <h2 class="page-title-main">${this.getNavLabel(entityKey)}</h2>
+          <p class="page-subtitle-muted">Quản lý và cập nhật dữ liệu hiển thị trực tiếp trên website Khoa CNTT TVU.</p>
         </div>
-        <div class="toolbar-actions">
-          <div class="search-input-box">
-            <span class="search-icon-svg">🔍</span>
-            <input type="text" id="adminSearchInput" placeholder="Tìm kiếm...">
-          </div>
+        <div class="page-header-actions">
           <button type="button" class="btn-admin-primary" id="btnAddNewItem">
-            <span>➕</span> Thêm mới
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Thêm mới</span>
           </button>
         </div>
       </div>
-       <div class="table-card">
+
+      <!-- Toolbar Card (Position #2: Filters left, count/actions right) -->
+      <div class="toolbar-card">
+        <div class="toolbar-filters">
+          <div class="search-input-box">
+            <span class="search-icon-svg" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <input type="text" id="adminSearchInput" placeholder="Tìm theo tên, tiêu đề, mã hoặc mô tả...">
+          </div>
+        </div>
+        <div class="toolbar-actions">
+          <span class="record-count-chip">${totalCount} bản ghi</span>
+        </div>
+      </div>
+
+      <!-- Data Table Card -->
+      <div class="table-card">
         <div class="table-responsive">
           <table class="admin-table">
             <thead>
               <tr>
                 <th style="width: 60px;">STT</th>
                 <th>Tên / Tiêu đề chi tiết</th>
-                <th>Ngày cập nhật</th>
-                <th>Trạng thái</th>
-                <th style="width: 110px;">Thao tác</th>
+                <th style="width: 150px;">Ngày cập nhật</th>
+                <th style="width: 130px;">Trạng thái</th>
+                <th class="col-actions" style="width: 150px;">Thao tác</th>
               </tr>
             </thead>
             <tbody id="adminTableBody">
@@ -393,14 +437,158 @@ export function updateOrderOptions(nhomId, currentStaffId, currentOrder) {
    orderSelect.innerHTML = optionsHtml;
 }
 
+/**
+ * Organizes dynamically generated form fields into clean Sectioned Card Forms
+ * with a 12-column natural-width grid, without altering any input name/id/value.
+ */
+function decorateModalFormSections(bodyEl, sectionLabel) {
+  if (!bodyEl) return;
+
+  const uploadIconSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>';
+
+  const children = Array.from(bodyEl.children);
+  const hiddenInputs = [];
+  const primaryFields = [];
+  const detailFields = [];
+  const mediaFields = [];
+
+  const classifySpan = (group) => {
+    if (group.classList.contains('full-width') || group.classList.contains('col-span-2')) {
+      group.classList.add('span-12');
+      return;
+    }
+    const textarea = group.querySelector('textarea');
+    const uploader = group.querySelector('.local-image-uploader, .btn-upload-label');
+    if (textarea || uploader) {
+      group.classList.add('span-12');
+      return;
+    }
+    const control = group.querySelector('input:not([type="hidden"]), select');
+    if (!control) {
+      group.classList.add('span-12');
+      return;
+    }
+    const name = (control.name || '').toLowerCase();
+    const type = (control.type || '').toLowerCase();
+    if (
+      type === 'number' ||
+      type === 'date' ||
+      name.includes('nam_') ||
+      name.includes('thu_tu') ||
+      name.includes('trang_thai') ||
+      name.includes('so_tin_chi') ||
+      name.includes('ma_') ||
+      name.includes('hoc_vi') ||
+      name.includes('khoa')
+    ) {
+      group.classList.add('span-3');
+    } else if (
+      name.includes('email') ||
+      name.includes('dien_thoai') ||
+      name.includes('sdt') ||
+      name.includes('noi_bo') ||
+      name.includes('ngach') ||
+      name.includes('chuc_vu') ||
+      name.includes('vai_tro') ||
+      name.includes('cap')
+    ) {
+      group.classList.add('span-4');
+    } else {
+      group.classList.add('span-6');
+    }
+  };
+
+  children.forEach((node) => {
+    if (node.tagName === 'INPUT' && node.type === 'hidden') {
+      hiddenInputs.push(node);
+      return;
+    }
+
+    // Highlight required (*) markers in red
+    node.querySelectorAll('label').forEach((lbl) => {
+      if (lbl.innerHTML.includes('(*)')) {
+        lbl.innerHTML = lbl.innerHTML.replace(/\(\*\)/g, '<span class="req-star">*</span>');
+      }
+    });
+
+    // Replace emoji on upload buttons with crisp outline SVG icon
+    node.querySelectorAll('.btn-upload-label').forEach((btn) => {
+      const cleanText = btn.textContent.replace(/📁/g, '').trim() || 'Chọn ảnh & Tải lên từ máy';
+      btn.innerHTML = `${uploadIconSvg}<span>${cleanText}</span>`;
+    });
+
+    if (node.classList.contains('form-group')) {
+      classifySpan(node);
+    }
+
+    const isMedia = Boolean(node.querySelector('.local-image-uploader, .btn-upload-label'));
+    const isDetail = Boolean(node.querySelector('textarea, input[type="checkbox"]')) || node.classList.contains('form-section-header');
+
+    if (isMedia) {
+      mediaFields.push(node);
+    } else if (isDetail) {
+      detailFields.push(node);
+    } else {
+      primaryFields.push(node);
+    }
+  });
+
+  const buildCard = (title, subtitle, chip, nodes) => {
+    if (!nodes.length) return null;
+    const card = document.createElement('section');
+    card.className = 'form-section-card';
+    card.innerHTML = `
+      <div class="form-section-card-head">
+        <div>
+          <h4 class="form-section-card-title">${title}</h4>
+          <p class="form-section-card-sub">${subtitle}</p>
+        </div>
+        ${chip ? `<span class="form-section-chip">${chip}</span>` : ''}
+      </div>
+      <div class="form-grid-12"></div>
+    `;
+    const grid = card.querySelector('.form-grid-12');
+    nodes.forEach((n) => grid.appendChild(n));
+    return card;
+  };
+
+  bodyEl.innerHTML = '';
+  hiddenInputs.forEach((h) => bodyEl.appendChild(h));
+
+  const card1 = buildCard(
+    'Thông tin cơ bản',
+    'Nhập các trường định danh, phân loại và thuộc tính chính của bản ghi.',
+    sectionLabel || 'Thông tin chính',
+    primaryFields
+  );
+  const card2 = buildCard(
+    'Nội dung chi tiết & Cấu hình',
+    'Mô tả đầy đủ, ghi chú hiển thị hoặc tùy chọn bổ sung.',
+    'Chi tiết',
+    detailFields
+  );
+  const card3 = buildCard(
+    'Hình ảnh & Tệp minh họa',
+    'Tải ảnh trực tiếp từ thiết bị (hỗ trợ JPG, PNG, WEBP).',
+    'Đa phương tiện',
+    mediaFields
+  );
+
+  if (card1) bodyEl.appendChild(card1);
+  if (card2) bodyEl.appendChild(card2);
+  if (card3) bodyEl.appendChild(card3);
+}
+
 export function openModalForAdd(entityKey) {
   this.editingId = null;
   const modal = document.getElementById('adminModalOverlay');
   const titleEl = document.getElementById('modalTitle');
   const bodyEl = document.getElementById('modalFormBody');
-   if (titleEl) titleEl.textContent = `Thêm mới: ${this.getNavLabel(entityKey)}`;
+  const navLabel = this.getNavLabel(entityKey);
+  if (titleEl) titleEl.textContent = `Thêm mới: ${navLabel}`;
   bodyEl.innerHTML = this.generateFormFields(entityKey, {});
-   // Bind upload handlers AFTER HTML is injected so file inputs exist in DOM
+  decorateModalFormSections(bodyEl, navLabel);
+  // Bind upload handlers AFTER HTML is injected so file inputs exist in DOM
   this.bindUploadHandlers();
   
   // Bind order options selector for staff
@@ -423,7 +611,8 @@ export function openModalForAdd(entityKey) {
   
   // Capture clean (empty) state AFTER clearing draft so isFormDirty() works correctly
   this.captureInitialFormState();
-   if (modal) modal.classList.remove('hidden');
+  if (typeof this.updateDirtyUiState === 'function') this.updateDirtyUiState();
+  if (modal) modal.classList.remove('hidden');
   
   // Synchronize current modal add state to URL parameters
   this.syncUrlState();
@@ -433,15 +622,17 @@ export function openModalForEdit(entityKey, id) {
   this.editingId = id;
   const item = this.currentEntityData.find(i => String(i.id) === String(id));
   if (!item) return;
-   const modal = document.getElementById('adminModalOverlay');
+  const modal = document.getElementById('adminModalOverlay');
   const titleEl = document.getElementById('modalTitle');
   const bodyEl = document.getElementById('modalFormBody');
-   const itemTitle = item.ten_chi_so || item.ho_ten || item.ten_bai_bao || item.tieu_de || item.ten_de_tai || item.ten_nganh || item.ten_slide || item.ten || item.name || item.ten_nhom || item.ten_doi_tac || item.cau_hoi || item.tieu_de_thong_bao || item.tieu_de_bieu_do || item.ma_plo || this.getFallbackTitle(entityKey, item);
+  const navLabel = this.getNavLabel(entityKey);
+  const itemTitle = item.ten_chi_so || item.ho_ten || item.ten_bai_bao || item.tieu_de || item.ten_de_tai || item.ten_nganh || item.ten_slide || item.ten || item.name || item.ten_nhom || item.ten_doi_tac || item.cau_hoi || item.tieu_de_thong_bao || item.tieu_de_bieu_do || item.ma_plo || this.getFallbackTitle(entityKey, item);
   if (titleEl) titleEl.textContent = `Chỉnh sửa: ${itemTitle}`;
   bodyEl.innerHTML = this.generateFormFields(entityKey, item);
-   // Bind upload handlers AFTER HTML is injected so file inputs exist in DOM
+  decorateModalFormSections(bodyEl, navLabel);
+  // Bind upload handlers AFTER HTML is injected so file inputs exist in DOM
   this.bindUploadHandlers();
-   // Bind order options selector for staff
+  // Bind order options selector for staff
   if (['staff', 'deans', 'lecturers'].includes(entityKey)) {
     const nhomSelect = document.getElementById('field_nhom_id_select') || document.getElementById('field_nhom_id');
     const initialNhomId = nhomSelect ? nhomSelect.value : (item.nhom_id || 1);
@@ -453,11 +644,12 @@ export function openModalForEdit(entityKey, id) {
       });
     }
   }
-   // Capture clean state BEFORE restoring form draft so we can compute formDirty accurately
+  // Capture clean state BEFORE restoring form draft so we can compute formDirty accurately
   this.captureInitialFormState();
-   this.restoreFormDraft(entityKey, item);
-   if (modal) modal.classList.remove('hidden');
-   // Synchronize current modal edit state to URL parameters
+  this.restoreFormDraft(entityKey, item);
+  if (typeof this.updateDirtyUiState === 'function') this.updateDirtyUiState();
+  if (modal) modal.classList.remove('hidden');
+  // Synchronize current modal edit state to URL parameters
   this.syncUrlState();
 }
 
@@ -471,6 +663,7 @@ export function closeModal() {
   if (modal) modal.classList.add('hidden');
   this.editingId = null;
   this.initialFormState = null;
+  if (typeof this.updateDirtyUiState === 'function') this.updateDirtyUiState();
   this.syncUrlState();
 }
 export function debounce(func, wait) {

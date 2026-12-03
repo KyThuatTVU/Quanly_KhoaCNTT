@@ -1,67 +1,138 @@
 /* ==========================================================================
-   NEWS & EVENTS SECTION - MODERN CAROUSEL & NATURAL IMAGE RATIO
+   NEWS & EVENTS SECTION — REFINED ACADEMIC EDITORIAL CARDS
+   Harmonized with TVU IT Sapphire-Teal Palette & Tech Grid Canvas
    ========================================================================== */
 
-hero-events-component {
+news-events-component {
   display: block;
   width: 100%;
 }
 
 .news-section {
-  padding: 60px 20px 68px;
-  background: #f8fafc;
+  padding: 68px 20px 76px;
+  background: #f5f8fc;
   position: relative;
-  border-top: 1px solid rgba(0, 0, 0, 0.04);
+  border-top: 1px solid rgba(15, 41, 74, 0.06);
 }
 
 .news-container {
-  max-width: 1340px;
+  max-width: 1320px;
   margin: 0 auto;
   position: relative;
   padding: 0 12px;
 }
 
-/* Heading */
-.news-heading {
-  font-family: var(--font-logo-vn, 'Be Vietnam Pro', sans-serif);
-  font-size: 28px;
-  font-weight: 800;
-  text-align: center;
-  color: #0d4077;
-  margin-bottom: 36px;
+/* ── Editorial Section Header ───────────────────────────────────────────── */
+.news-header-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.news-header-copy {
+  max-width: 640px;
+}
+
+.news-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background-color: #e8f1fd;
+  border: 1px solid #cde0fa;
+  color: #1654a8;
+  font-size: 11.5px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  position: relative;
-  padding-bottom: 16px;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
 }
 
-.news-heading::after {
+.news-eyebrow::before {
   content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 72px;
-  height: 3.5px;
-  background: linear-gradient(90deg, #0284c7, #38bdf8);
-  border-radius: 3px;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #1654a8;
 }
 
-/* Carousel wrapper */
+.news-heading {
+  font-family: var(--font-heading, 'Quicksand', 'Be Vietnam Pro', sans-serif);
+  font-size: 30px;
+  font-weight: 800;
+  text-align: left;
+  color: #0e2a4d;
+  margin: 0 0 6px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.news-subheading {
+  margin: 0;
+  font-size: 14.5px;
+  color: #52657d;
+  line-height: 1.55;
+  font-weight: 500;
+}
+
+/* Header Carousel Controls */
+.news-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.news-nav-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background-color: #ffffff;
+  border: 1px solid #d7e2f0;
+  box-shadow: 0 2px 6px rgba(14, 42, 77, 0.06);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #1e3a5f;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  outline: none;
+}
+
+.news-nav-btn:hover:not(:disabled) {
+  background-color: #1254a8;
+  border-color: #1254a8;
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(18, 84, 168, 0.22);
+  transform: translateY(-1px);
+}
+
+.news-nav-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.news-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ── Carousel Track ─────────────────────────────────────────────────────── */
 .news-carousel-wrapper {
   position: relative;
   width: 100%;
 }
 
-/* Horizontal scroll track */
 .news-track {
   display: flex;
-  gap: 22px;
+  gap: 24px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
-  padding: 10px 4px 24px 4px;
+  padding: 6px 4px 20px;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -71,90 +142,47 @@ hero-events-component {
   display: none;
 }
 
-/* Floating Navigation Arrows */
-.news-nav-btn {
-  position: absolute;
-  top: 42%;
-  transform: translateY(-50%);
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 10;
-  color: #1e293b;
-  transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
-  outline: none;
-}
-
-.news-nav-btn.prev-btn {
-  left: -20px;
-}
-
-.news-nav-btn.next-btn {
-  right: -20px;
-}
-
-.news-nav-btn:hover {
-  background: #0284c7;
-  color: #ffffff;
-  border-color: #0284c7;
-  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.35);
-  transform: translateY(-50%) scale(1.08);
-}
-
-.news-nav-btn:active {
-  transform: translateY(-50%) scale(0.96);
-}
-
-/* 4-Card Item on Desktop */
+/* ── Refined Editorial Card (4 per row on Desktop) ──────────────────────── */
 .news-card {
-  flex: 0 0 calc(25% - 17px);
-  min-width: 250px;
+  flex: 0 0 calc(25% - 18px);
+  min-width: 265px;
   scroll-snap-align: start;
-  background: #ffffff;
-  border-radius: 16px;
+  background-color: #ffffff;
+  border-radius: 18px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-  border: 1px solid rgba(226, 232, 240, 0.85);
-  transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), 
-              box-shadow 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), 
-              border-color 0.3s ease;
+  border: 1px solid rgba(15, 41, 74, 0.08);
+  box-shadow:
+    0 2px 6px rgba(14, 42, 77, 0.04),
+    0 8px 24px rgba(14, 42, 77, 0.04);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.24s ease;
 }
 
 .news-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.09);
-  border-color: rgba(2, 132, 199, 0.3);
+  transform: translateY(-5px);
+  border-color: rgba(18, 84, 168, 0.28);
+  box-shadow:
+    0 4px 10px rgba(14, 42, 77, 0.06),
+    0 18px 36px rgba(14, 42, 77, 0.10);
 }
 
-/* Image Wrapper: Preserves image proportions without chopping off poster details */
-.news-image-wrapper {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background: #edf2f7;
-  border-top-left-radius: 15px;
-  border-top-right-radius: 15px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Inset Framed Thumbnail — keeps photos & posters crisp and uncluttered */
+.news-media-frame {
+  padding: 10px 10px 0;
 }
 
 .news-img-link {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
+  display: block;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #edf3fa;
+  border: 1px solid rgba(15, 41, 74, 0.06);
   text-decoration: none;
 }
 
@@ -162,79 +190,111 @@ hero-events-component {
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
-  object-position: top center;
+  object-position: center 22%;
   display: block;
-  transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .news-card:hover .news-image {
-  transform: scale(1.04);
+  transform: scale(1.045);
 }
 
-/* Date Pill Badge overlay */
-.news-date-badge {
-  position: absolute;
-  bottom: 10px;
-  left: 10px;
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-  color: #ffffff;
-  padding: 4px 10px;
-  border-radius: 16px;
-  font-family: var(--font-body, 'Be Vietnam Pro', sans-serif);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  z-index: 5;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
-}
-
-/* Card Body */
+/* ── Card Content Body ──────────────────────────────────────────────────── */
 .news-card-body {
-  padding: 16px 16px 18px;
+  padding: 16px 18px 16px;
   display: flex;
   flex-direction: column;
   flex-grow: 1;
 }
 
-/* Category line with em-dash */
-.news-category {
+/* Clean Meta Row: Pastel Category Chip + Calendar Date */
+.news-meta-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.news-category-badge {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
-  color: #0284c7;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 8px;
-}
-
-.news-category-dash {
-  color: #0284c7;
-  font-weight: 900;
-  font-size: 13px;
-  line-height: 1;
-}
-
-.news-category-name {
   white-space: nowrap;
+  max-width: 62%;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Title links */
+.news-category-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Semantic Pastel Category Accents */
+.news-category-badge.is-news {
+  background-color: #ecf4ff;
+  color: #1654a8;
+}
+
+.news-category-badge.is-news .news-category-dot {
+  background-color: #1d6ce0;
+}
+
+.news-category-badge.is-event {
+  background-color: #e7f7f2;
+  color: #0e6f5c;
+}
+
+.news-category-badge.is-event .news-category-dot {
+  background-color: #10967b;
+}
+
+.news-category-badge.is-notice {
+  background-color: #fef5e7;
+  color: #b45309;
+}
+
+.news-category-badge.is-notice .news-category-dot {
+  background-color: #d97706;
+}
+
+.news-date-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.news-date-meta svg {
+  color: #8295ad;
+  flex-shrink: 0;
+}
+
+/* Headline */
 .news-card-title {
-  font-family: var(--font-body, 'Be Vietnam Pro', sans-serif);
-  font-size: 14.5px;
+  font-family: var(--font-heading, 'Quicksand', 'Be Vietnam Pro', sans-serif);
+  font-size: 15.5px;
   font-weight: 700;
-  line-height: 1.45;
-  color: #1e293b;
-  margin: 0 0 10px;
+  line-height: 1.48;
+  color: #0f2544;
+  margin: 0 0 8px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: 42px;
+  min-height: 46px;
   transition: color 0.2s ease;
 }
 
@@ -243,60 +303,71 @@ hero-events-component {
   text-decoration: none;
 }
 
-.news-card-title a:hover {
-  color: #0284c7;
-}
-
 .news-card:hover .news-card-title {
-  color: #0284c7;
+  color: #1254a8;
 }
 
-/* Summary text with multi-line clamping */
+/* Excerpt */
 .news-card-summary {
-  font-size: 12.5px;
-  color: #64748b;
-  line-height: 1.55;
-  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: #53667d;
+  line-height: 1.6;
+  margin: 0 0 16px;
   flex-grow: 1;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  font-weight: 500;
 }
 
-/* Read more link with arrow */
+/* Bottom Action Footer Bar */
+.news-card-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(15, 41, 74, 0.07);
+}
+
 .news-card-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #144d98;
+  transition: color 0.2s ease;
+}
+
+.news-link-arrow {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #eef4fc;
+  color: #1654a8;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 700;
-  color: #0284c7;
-  width: fit-content;
-  margin-top: auto;
-  transition: all 0.25s ease;
+  justify-content: center;
+  transition: background-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
 }
 
 .news-card-link .arrow-icon {
-  width: 15px;
-  height: 15px;
-  transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+  width: 14px;
+  height: 14px;
 }
 
-.news-card-link:hover {
-  color: #0369a1;
-  gap: 9px;
+.news-card:hover .news-card-link {
+  color: #0d3e80;
 }
 
-.news-card-link:hover .arrow-icon {
+.news-card:hover .news-link-arrow {
+  background-color: #1254a8;
+  color: #ffffff;
   transform: translateX(3px);
 }
 
-/* ==========================================================================
-   RESPONSIVE DESIGN BREAKPOINTS
-   ========================================================================== */
-
+/* ── Responsive Breakpoints ─────────────────────────────────────────────── */
 @media (max-width: 1200px) {
   .news-card {
     flex: 0 0 calc(33.333% - 16px);
@@ -304,31 +375,42 @@ hero-events-component {
 }
 
 @media (max-width: 900px) {
+  .news-header-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .news-header-controls {
+    display: none;
+  }
+
   .news-card {
     flex: 0 0 calc(50% - 12px);
   }
-  
-  .news-nav-btn {
-    display: none !important;
-  }
-  
+
   .news-track {
-    padding-bottom: 16px;
+    gap: 18px;
+    padding-bottom: 14px;
   }
 }
 
 @media (max-width: 600px) {
   .news-section {
-    padding: 44px 16px;
+    padding: 48px 14px 56px;
   }
 
   .news-heading {
-    font-size: 22px;
-    margin-bottom: 24px;
+    font-size: 23px;
+  }
+
+  .news-subheading {
+    font-size: 13.5px;
   }
 
   .news-card {
-    flex: 0 0 85%;
-    min-width: 230px;
+    flex: 0 0 84%;
+    min-width: 248px;
   }
 }

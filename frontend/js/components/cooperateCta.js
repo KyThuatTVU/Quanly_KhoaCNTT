@@ -7,13 +7,24 @@
  * Placed at the very bottom of the page content.
  */
 
+import { mountTechBanner } from '../utils/techBanner.js';
+
 class CooperateCtaComponent extends HTMLElement {
   constructor() {
     super();
+    this._destroyBanner = null;
   }
 
   connectedCallback() {
     this.render();
+    this._destroyBanner = mountTechBanner(this.querySelector('.coop-banner'));
+  }
+
+  disconnectedCallback() {
+    if (this._destroyBanner) {
+      this._destroyBanner();
+      this._destroyBanner = null;
+    }
   }
 
   render() {

@@ -9,33 +9,37 @@ import { requireLecturer }          from '../middleware/requireLecturer.js';
 
 const router = Router();
 
-// Rate limiting: tối đa 10 lần login/phút
+// Brute-force login limiter: tối đa 10 lần / 15 phút / IP
 const loginLimiter = rateLimit({
-  windowMs: 60 * 1000, // 1 phút
+  windowMs: 15 * 60 * 1000,
   max: 10,
   message: {
     success: false,
-    message: 'Quá nhiều lần đăng nhập thất bại. Vui lòng thử lại sau 1 phút.'
+    message: 'Quá nhiều lần đăng nhập thất bại. Vui lòng thử lại sau 15 phút.'
+  },
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
+// Sensitive action limiter (đổi mật khẩu / quên mật khẩu): 10 lần / 15 phút / IP
+const sensitiveLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: {
+    success: false,
+    message: 'Thao tác quá nhiều lần. Vui lòng thử lại sau 15 phút.'
   },
   standardHeaders: true,
   legacyHeaders: false
 });
 
 // ── Public Routes ──────────────────────────────────────────────────────────────
-// POST /api/auth/lecturer/login
 router.post('/login', loginLimiter, LecturerAuthController.login);
-
-// POST /api/auth/lecturer/forgot-password
-router.post('/forgot-password', LecturerAuthController.forgotPassword);
+router.post('/forgot-password', sensitiveLimiter, LecturerAuthController.forgotPassword);
 
 // ── Protected Routes (cần đăng nhập) ──────────────────────────────────────────
-// POST /api/auth/lecturer/logout
 router.post('/logout', requireLecturer, LecturerAuthController.logout);
-
-// GET /api/auth/lecturer/me
 router.get('/me', requireLecturer, LecturerAuthController.getMe);
-
-// POST /api/auth/lecturer/change-password
-router.post('/change-password', requireLecturer, LecturerAuthController.changePassword);
+router.post('/change-password', sensitiveLimiter, requireLecturer, LecturerAuthController.changePassword);
 
 export default router;

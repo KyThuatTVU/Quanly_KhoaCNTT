@@ -13,7 +13,18 @@ import { AdminService }   from '../services/admin.service.js';
 import { HTTP_STATUS }    from '../../../constants/index.js';
 import { memoryCache }    from '../../../common/cache/memoryCache.js';
 import { sseBroadcaster } from '../../../common/utils/sseBroadcaster.js';
+import { redactSensitiveData } from '../../../common/utils/security.js';
+import { invalidateAdminAuthCache } from '../../auth/middleware/requireAdmin.js';
+import { invalidateLecturerAuthCache } from '../../auth/middleware/requireLecturer.js';
 import path               from 'path';
+
+function invalidateAuthCachesIfNeeded(entity, id = null) {
+  if (entity === 'adminAccounts') {
+    invalidateAdminAuthCache(id);
+  } else if (entity === 'lecturerAccounts') {
+    invalidateLecturerAuthCache(id);
+  }
+}
 
 export const AdminController = {
   /**
@@ -37,8 +48,10 @@ export const AdminController = {
   async createItem(req, res, next) {
     try {
       const { entity } = req.params;
-      console.log(`[AdminController] createItem for entity: ${entity}, body:`, req.body);
+      console.log(`[AdminController] createItem for entity: ${entity}, body:`, redactSensitiveData(req.body));
       const newItem = await AdminService.createItem(entity, req.body);
+
+      invalidateAuthCachesIfNeeded(entity, newItem?.id);
 
       // Invalidate server cache & broadcast Real-Time SSE event to public clients
       memoryCache.invalidateEntity(entity);
@@ -46,7 +59,7 @@ export const AdminController = {
 
       res.status(HTTP_STATUS.CREATED).json({ success: true, data: newItem });
     } catch (err) {
-      console.error('[AdminController] Error in createItem:', err);
+      console.error('[AdminController] Error in createItem:', err.message);
       next(err);
     }
   },
@@ -59,6 +72,8 @@ export const AdminController = {
     try {
       const { entity, id } = req.params;
       const updated = await AdminService.updateItem(entity, id, req.body);
+
+      invalidateAuthCachesIfNeeded(entity, id);
 
       // Invalidate server cache & broadcast Real-Time SSE event to public clients
       memoryCache.invalidateEntity(entity);
@@ -78,6 +93,8 @@ export const AdminController = {
     try {
       const { entity, id } = req.params;
       await AdminService.deleteItem(entity, id);
+
+      invalidateAuthCachesIfNeeded(entity, id);
 
       // Invalidate server cache & broadcast Real-Time SSE event to public clients
       memoryCache.invalidateEntity(entity);

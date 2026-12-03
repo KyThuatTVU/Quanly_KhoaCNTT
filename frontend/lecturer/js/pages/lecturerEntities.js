@@ -70,38 +70,52 @@ export const LECTURER_ENTITY_CONFIG = {
   }
 };
 
+function escapeAttr(val) {
+  if (val === null || val === undefined) return '';
+  return String(val)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export function generateFormHtml(entityKey, data = {}) {
   const config = LECTURER_ENTITY_CONFIG[entityKey];
   if (!config) return '';
 
   return config.fields.map(f => {
-    const val = data[f.name] !== undefined ? data[f.name] : (f.default ? (typeof f.default === 'function' ? f.default() : f.default) : '');
-    
+    const rawVal = data[f.name] !== undefined ? data[f.name] : (f.default ? (typeof f.default === 'function' ? f.default() : f.default) : '');
+    const val = escapeAttr(rawVal);
+    const cleanLabel = escapeAttr(f.label.replace(/\s*\(\*\)\s*$/, ''));
+    const labelHtml = `${cleanLabel}${f.required ? ' <span class="required-mark">*</span>' : ''}`;
+    const placeholder = escapeAttr(f.placeholder || '');
+
     if (f.type === 'textarea') {
       return `
         <div class="form-group">
-          <label class="form-label">${f.label}</label>
-          <textarea name="${f.name}" class="form-input" rows="3" ${f.required ? 'required' : ''} placeholder="${f.placeholder || ''}">${val}</textarea>
+          <label class="form-label">${labelHtml}</label>
+          <textarea name="${f.name}" class="form-input" rows="3" ${f.required ? 'required' : ''} placeholder="${placeholder}">${val}</textarea>
         </div>
       `;
     }
-    
+
     if (f.type === 'select') {
-      const opts = f.options.map(o => `<option value="${o.value}" ${String(o.value) === String(val) ? 'selected' : ''}>${o.label}</option>`).join('');
+      const opts = f.options.map(o => `<option value="${escapeAttr(o.value)}" ${String(o.value) === String(rawVal) ? 'selected' : ''}>${escapeAttr(o.label)}</option>`).join('');
       return `
         <div class="form-group">
-          <label class="form-label">${f.label}</label>
+          <label class="form-label">${labelHtml}</label>
           <select name="${f.name}" class="form-input" ${f.required ? 'required' : ''}>
             ${opts}
           </select>
         </div>
       `;
     }
-    
+
     return `
       <div class="form-group">
-        <label class="form-label">${f.label}</label>
-        <input type="${f.type}" name="${f.name}" class="form-input" value="${val}" ${f.required ? 'required' : ''} placeholder="${f.placeholder || ''}" />
+        <label class="form-label">${labelHtml}</label>
+        <input type="${f.type}" name="${f.name}" class="form-input" value="${val}" ${f.required ? 'required' : ''} placeholder="${placeholder}" />
       </div>
     `;
   }).join('');

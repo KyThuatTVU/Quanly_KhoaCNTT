@@ -23,27 +23,27 @@
 }
 
 .overview-badge {
-  font-family: var(--font-logo-vn);
+  font-family: var(--font-heading, 'Quicksand', sans-serif);
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  color: #0f6fff;
-  background: rgba(15, 111, 255, 0.08);
-  padding: 6px 18px;
-  border-radius: 20px;
+  letter-spacing: 0.06em;
+  color: #1654a8;
+  background-color: #e8f1fd;
+  border: 1px solid #cde0fa;
+  padding: 5px 14px;
+  border-radius: 999px;
   display: inline-block;
 }
 
 /* Heading */
 .overview-heading {
-  font-family: var(--font-logo-vn);
-  font-size: 32px;
+  font-family: var(--font-heading, 'Quicksand', 'Be Vietnam Pro', sans-serif);
+  font-size: 30px;
   font-weight: 800;
-  color: #1e293b;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin: 0 0 32px;
+  color: #0e2a4d;
+  letter-spacing: -0.02em;
+  margin: 0 0 28px;
   position: relative;
   padding-bottom: 16px;
 }
@@ -54,20 +54,20 @@
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 50px;
-  height: 4px;
-  background: linear-gradient(90deg, #0f6fff, #00b4d8);
-  border-radius: 2px;
+  width: 56px;
+  height: 3.5px;
+  background-color: #1254a8;
+  border-radius: 999px;
 }
 
 /* Detailed Paragraph Description */
 .overview-desc {
-  font-family: var(--font-body);
-  font-size: 15.5px;
-  line-height: 1.85;
-  color: #475569;
-  max-width: 960px;
-  margin: 0 auto 48px;
+  font-family: var(--font-body, 'Quicksand', sans-serif);
+  font-size: 15px;
+  line-height: 1.8;
+  color: #475b73;
+  max-width: 900px;
+  margin: 0 auto 44px;
   text-align: center;
   font-weight: 500;
 }
@@ -76,16 +76,16 @@
 .overview-photo-container {
   position: relative;
   max-width: 960px;
-  margin: 0 auto 56px;
-  border-radius: 20px;
+  margin: 0 auto 48px;
+  border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 20px 40px rgba(15, 111, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  transition: box-shadow 0.3s ease;
+  box-shadow: 0 12px 32px rgba(14, 42, 77, 0.10);
+  border: 1px solid rgba(15, 41, 74, 0.08);
+  transition: box-shadow 0.28s ease;
 }
 
 .overview-photo-container:hover {
-  box-shadow: 0 24px 48px rgba(15, 111, 255, 0.15);
+  box-shadow: 0 18px 42px rgba(14, 42, 77, 0.14);
 }
 
 .overview-photo {
@@ -139,57 +139,61 @@
   align-items: stretch;
 }
 
-/* 3D Highlights Cards */
+/* Refined Highlights Cards */
 .overview-card {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 24px 28px;
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(15, 41, 74, 0.08);
+  border-radius: 18px;
+  padding: 22px 24px;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
   text-align: left;
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  box-shadow:
+    0 2px 6px rgba(14, 42, 77, 0.04),
+    0 8px 24px rgba(14, 42, 77, 0.04);
   cursor: default;
 }
 
 .overview-card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(15, 111, 255, 0.25);
-  background: #ffffff;
-  box-shadow: 0 12px 24px rgba(15, 111, 255, 0.08), 0 4px 6px rgba(15, 111, 255, 0.04);
+  transform: translateY(-4px);
+  border-color: rgba(18, 84, 168, 0.28);
+  background-color: #ffffff;
+  box-shadow:
+    0 4px 10px rgba(14, 42, 77, 0.05),
+    0 16px 32px rgba(14, 42, 77, 0.09);
 }
 
-/* 3D Icon wrapper */
+/* Soft Tinted Icon Wrapper */
 .overview-icon-wrapper {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
   flex-shrink: 0;
-  box-shadow: 0 4px 10px rgba(15, 111, 255, 0.2);
-  transition: transform 0.3s ease;
+  transition: transform 0.25s ease;
 }
 
 .overview-card:hover .overview-icon-wrapper {
-  transform: scale(1.05) rotate(3deg);
+  transform: scale(1.05);
 }
 
-/* Gradients for 3D Icons */
 .overview-icon-wrapper.theme-1 {
-  background: linear-gradient(135deg, #1b4d89, #1e6091);
+  background-color: #ecf4ff;
+  color: #1654a8;
 }
 
 .overview-icon-wrapper.theme-2 {
-  background: linear-gradient(135deg, #0077b6, #0096c7);
+  background-color: #e7f7f2;
+  color: #0e6f5c;
 }
 
 .overview-icon-wrapper.theme-3 {
-  background: linear-gradient(135deg, #0096c7, #00b4d8);
+  background-color: #fef5e7;
+  color: #b45309;
 }
 
 .overview-svg-icon {
