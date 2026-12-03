@@ -36,8 +36,9 @@ const app = express();
 // Ẩn dấu vết framework Express (X-Powered-By)
 app.disable('x-powered-by');
 
-// Tin tưởng proxy (Nginx) để lấy đúng IP và Hostname của client
-app.set('trust proxy', true);
+// Chỉ tin tưởng đúng số lớp reverse proxy phía trước (mặc định 1 lớp Nginx; tăng lên 2 nếu đi qua Cloudflare)
+const trustProxyHops = Number.parseInt(process.env.TRUST_PROXY_HOPS || '1', 10);
+app.set('trust proxy', Number.isNaN(trustProxyHops) ? 1 : trustProxyHops);
 
 // ── HTTP Security Headers (Chuyên đề 1 & 4) ───────────────────────────────────
 app.use(securityHeadersMiddleware);
