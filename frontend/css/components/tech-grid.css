@@ -64,46 +64,58 @@ body.has-tech-grid .curr-content-wrapper {
    HARMONIOUS SECTION TRANSLUCENCY (Grid visible, cards & text stay crisp)
    ========================================================================== */
 
-/* Homepage sections */
+/* ==========================================================================
+   HARMONIOUS ALTERNATING SECTION COLOR BANDS (Breaks up monochrome white)
+   ========================================================================== */
+
+/* Homepage alternating atmospheric washes over Tech Grid */
 body.has-tech-grid .admission-section {
-  background: rgba(246, 250, 255, 0.28);
+  background: linear-gradient(180deg, rgba(232, 243, 255, 0.38) 0%, rgba(244, 249, 255, 0.24) 100%);
 }
 
 body.has-tech-grid .news-section {
-  background: rgba(244, 248, 253, 0.30);
+  background: linear-gradient(180deg, rgba(238, 244, 255, 0.44) 0%, rgba(226, 240, 255, 0.36) 100%);
+  border-top: 1px solid rgba(18, 84, 168, 0.09);
 }
 
 body.has-tech-grid .student-section {
-  background: rgba(244, 248, 253, 0.28);
+  background: linear-gradient(180deg, rgba(230, 246, 250, 0.42) 0%, rgba(236, 244, 255, 0.34) 100%);
+  border-top: 1px solid rgba(14, 116, 144, 0.09);
 }
 
 body.has-tech-grid .info-section {
-  background: rgba(240, 246, 253, 0.28);
+  background: linear-gradient(180deg, rgba(236, 239, 255, 0.44) 0%, rgba(232, 244, 255, 0.34) 100%);
+  border-top: 1px solid rgba(67, 56, 202, 0.08);
 }
 
 body.has-tech-grid .stats-section {
-  background: rgba(248, 251, 255, 0.26);
+  background: linear-gradient(135deg, rgba(224, 238, 255, 0.52) 0%, rgba(232, 248, 247, 0.46) 50%, rgba(235, 237, 255, 0.50) 100%);
+  border-top: 1px solid rgba(18, 84, 168, 0.11);
+  border-bottom: 1px solid rgba(18, 84, 168, 0.08);
 }
 
 body.has-tech-grid .alumni-section {
-  background: rgba(246, 250, 255, 0.28);
+  background: linear-gradient(180deg, rgba(242, 247, 255, 0.36) 0%, rgba(230, 243, 255, 0.42) 100%);
 }
 
 body.has-tech-grid .gallery-section {
-  background: rgba(244, 248, 253, 0.28);
+  background: linear-gradient(180deg, rgba(232, 244, 255, 0.42) 0%, rgba(228, 246, 248, 0.38) 100%);
+  border-top: 1px solid rgba(18, 84, 168, 0.09);
 }
 
-/* About page sections */
+/* About page alternating atmospheric washes */
 body.has-tech-grid .overview-section {
-  background: rgba(248, 251, 255, 0.28);
+  background: linear-gradient(180deg, rgba(236, 244, 255, 0.36) 0%, rgba(244, 249, 255, 0.28) 100%);
 }
 
 body.has-tech-grid .timeline-section {
-  background: rgba(244, 248, 253, 0.28);
+  background: linear-gradient(180deg, rgba(226, 240, 255, 0.46) 0%, rgba(235, 239, 255, 0.42) 100%);
+  border-top: 1px solid rgba(18, 84, 168, 0.10);
 }
 
 body.has-tech-grid .partners-section {
-  background: rgba(248, 251, 255, 0.28);
+  background: linear-gradient(180deg, rgba(240, 248, 255, 0.36) 0%, rgba(232, 246, 250, 0.36) 100%);
+  border-top: 1px solid rgba(14, 116, 144, 0.08);
 }
 
 /* Smooth edge fade for partners marquee without opaque white side strips */
@@ -118,7 +130,8 @@ body.has-tech-grid .partners-marquee-wrapper::after {
 }
 
 body.has-tech-grid .deans-section {
-  background: rgba(244, 248, 253, 0.28);
+  background: linear-gradient(180deg, rgba(228, 241, 255, 0.46) 0%, rgba(232, 246, 250, 0.42) 100%);
+  border-top: 1px solid rgba(18, 84, 168, 0.10);
 }
 
 /* ==========================================================================
@@ -308,23 +321,257 @@ body.has-tech-grid .orient-card-3d:hover {
 
 /* Keep PhD table header translucent inside the frosted table wrapper */
 body.has-tech-grid .phd-table th {
-  background-color: rgba(235, 244, 255, 0.55);
+  background: linear-gradient(90deg, rgba(224, 238, 255, 0.85) 0%, rgba(232, 245, 254, 0.80) 100%);
+  color: #0e2a4d;
+}
+
+body.has-tech-grid .phd-table tbody tr:nth-child(even) {
+  background-color: rgba(236, 244, 255, 0.34);
 }
 
 body.has-tech-grid .phd-table tr:hover {
-  background-color: rgba(232, 242, 255, 0.45);
+  background-color: rgba(219, 236, 255, 0.56);
+}
+
+/* ==========================================================================
+   HARMONIOUS CHROMATIC ACCENTS FOR FORMERLY ALL-WHITE CONTENT CARDS
+   Balances cool frosted glass with vibrant sapphire, teal, indigo & amber cues
+   ========================================================================== */
+
+/* 1. Announcement / Admission Callout Cards: Luminous Sapphire-Cyan Glass */
+body.has-tech-grid .admission-callout,
+body.has-tech-grid .postgrad-admissions-card {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(56, 189, 248, 0.16) 0%, transparent 50%),
+    linear-gradient(135deg, rgba(232, 243, 255, 0.82) 0%, rgba(228, 248, 250, 0.62) 100%);
+  border-top-color: rgba(56, 189, 248, 0.45);
+}
+
+/* 2. News Cards: Cool Ice Footer Bar + Top Corner Frost Tint */
+body.has-tech-grid .news-card {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(56, 189, 248, 0.10) 0%, transparent 45%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(236, 245, 255, 0.54) 100%);
+}
+
+body.has-tech-grid .news-card-footer {
+  margin: auto -18px -16px;
+  padding: 12px 18px;
+  background: rgba(228, 240, 255, 0.48);
+  border-top: 1px solid rgba(18, 84, 168, 0.10);
+}
+
+body.has-tech-grid .news-card:hover .news-card-footer {
+  background: rgba(216, 234, 255, 0.68);
+}
+
+/* 3. Stats Counter Cards: 5 Harmonious Chromatic Glass Tiles */
+body.has-tech-grid .stats-section .stat-card:nth-child(5n+1) {
+  background: linear-gradient(145deg, rgba(235, 244, 255, 0.82) 0%, rgba(255, 255, 255, 0.62) 100%);
+  border-top: 3px solid #1654a8;
+}
+body.has-tech-grid .stats-section .stat-card:nth-child(5n+2) {
+  background: linear-gradient(145deg, rgba(228, 248, 244, 0.82) 0%, rgba(255, 255, 255, 0.62) 100%);
+  border-top: 3px solid #0e8a72;
+}
+body.has-tech-grid .stats-section .stat-card:nth-child(5n+3) {
+  background: linear-gradient(145deg, rgba(254, 246, 232, 0.85) 0%, rgba(255, 255, 255, 0.64) 100%);
+  border-top: 3px solid #d97706;
+}
+body.has-tech-grid .stats-section .stat-card:nth-child(5n+4) {
+  background: linear-gradient(145deg, rgba(236, 238, 255, 0.84) 0%, rgba(255, 255, 255, 0.62) 100%);
+  border-top: 3px solid #4f46e5;
+}
+body.has-tech-grid .stats-section .stat-card:nth-child(5n+5) {
+  background: linear-gradient(145deg, rgba(230, 250, 238, 0.84) 0%, rgba(255, 255, 255, 0.62) 100%);
+  border-top: 3px solid #15803d;
+}
+
+/* 4. Alumni Testimonial Cards: Subtle Corner Glow + Tinted Quote Box */
+body.has-tech-grid .alumni-section .alumni-card:nth-child(3n+1) {
+  background: radial-gradient(circle at 100% 0%, rgba(37, 99, 235, 0.12), transparent 52%), linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(236, 245, 255, 0.52));
+  border-top: 3px solid #1654a8;
+}
+body.has-tech-grid .alumni-section .alumni-card:nth-child(3n+2) {
+  background: radial-gradient(circle at 100% 0%, rgba(14, 165, 233, 0.13), transparent 52%), linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(230, 247, 252, 0.52));
+  border-top: 3px solid #0284c7;
+}
+body.has-tech-grid .alumni-section .alumni-card:nth-child(3n+3) {
+  background: radial-gradient(circle at 100% 0%, rgba(99, 102, 241, 0.13), transparent 52%), linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(238, 240, 255, 0.52));
+  border-top: 3px solid #4f46e5;
+}
+
+body.has-tech-grid .alumni-section .alumni-quote {
+  background: rgba(232, 242, 255, 0.46);
+  border-left: 3px solid rgba(18, 84, 168, 0.35);
+  border-radius: 0 12px 12px 0;
+  padding: 14px 16px;
+}
+
+/* 5. Student Showcase Cards: Soft Tinted Advisor Strip + Top Rim */
+body.has-tech-grid .student-section .student-card {
+  background:
+    radial-gradient(circle at 100% 100%, rgba(14, 165, 233, 0.10) 0%, transparent 48%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(236, 246, 255, 0.52) 100%);
+}
+
+body.has-tech-grid .student-card-advisor {
+  background: rgba(232, 242, 255, 0.55);
+  border-top: 1px solid rgba(18, 84, 168, 0.10);
+  margin: 14px -18px -18px;
+  padding: 10px 18px;
+}
+
+/* 6. Staff Directory & Leadership (Ban Chủ nhiệm) Cards */
+body.has-tech-grid .staff-card-3d {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(56, 189, 248, 0.15) 0%, transparent 48%),
+    radial-gradient(circle at 0% 100%, rgba(99, 102, 241, 0.08) 0%, transparent 45%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.76) 0%, rgba(236, 245, 255, 0.52) 100%);
+}
+
+body.has-tech-grid .staff-role-badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(224, 238, 255, 0.85);
+  border: 1px solid rgba(18, 84, 168, 0.20);
+  color: #1254a8;
+  font-size: 11.5px;
+  margin-bottom: 8px;
+}
+
+body.has-tech-grid .staff-detail-btn {
+  background: linear-gradient(135deg, #1254a8 0%, #0284c7 100%);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(18, 84, 168, 0.24);
+}
+
+body.has-tech-grid .staff-detail-btn:hover {
+  background: linear-gradient(135deg, #0d3e80 0%, #0369a1 100%);
+  box-shadow: 0 8px 20px rgba(18, 84, 168, 0.34);
+}
+
+body.has-tech-grid .dean-card-3d.dean-boss {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.14) 0%, transparent 56%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.80) 0%, rgba(234, 243, 255, 0.55) 100%);
+  border-top: 3.5px solid #1254a8;
+}
+
+body.has-tech-grid .dean-card-3d.dean-sub {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.14) 0%, transparent 56%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.80) 0%, rgba(230, 247, 252, 0.55) 100%);
+  border-top: 3.5px solid #0284c7;
+}
+
+/* 7. About Overview & Timeline Cards */
+body.has-tech-grid .overview-card:nth-child(3n+1) {
+  background: linear-gradient(135deg, rgba(234, 244, 255, 0.82) 0%, rgba(255, 255, 255, 0.62) 100%);
+  border-top: 3px solid #1654a8;
+}
+body.has-tech-grid .overview-card:nth-child(3n+2) {
+  background: linear-gradient(135deg, rgba(228, 248, 244, 0.82) 0%, rgba(255, 255, 255, 0.62) 100%);
+  border-top: 3px solid #0e8a72;
+}
+body.has-tech-grid .overview-card:nth-child(3n+3) {
+  background: linear-gradient(135deg, rgba(254, 246, 232, 0.84) 0%, rgba(255, 255, 255, 0.64) 100%);
+  border-top: 3px solid #d97706;
+}
+
+body.has-tech-grid .timeline-card-3d {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 50%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(236, 245, 255, 0.54) 100%);
+}
+
+body.has-tech-grid .timeline-card-header {
+  background: rgba(232, 242, 255, 0.55);
+  margin: -22px -26px 16px;
+  padding: 14px 26px;
+  border-bottom: 1px solid rgba(18, 84, 168, 0.10);
+  border-radius: 16px 16px 0 0;
+}
+
+/* 8. Research Directions, Topics & Publications */
+body.has-tech-grid .res-direction-card-3d:nth-child(4n+1) {
+  background: radial-gradient(circle at 100% 0%, rgba(37, 99, 235, 0.14), transparent 52%), linear-gradient(135deg, rgba(255, 255, 255, 0.80), rgba(235, 244, 255, 0.56));
+  border-top: 3px solid #1654a8;
+}
+body.has-tech-grid .res-direction-card-3d:nth-child(4n+2) {
+  background: radial-gradient(circle at 100% 0%, rgba(14, 165, 233, 0.15), transparent 52%), linear-gradient(135deg, rgba(255, 255, 255, 0.80), rgba(228, 248, 252, 0.56));
+  border-top: 3px solid #0284c7;
+}
+body.has-tech-grid .res-direction-card-3d:nth-child(4n+3) {
+  background: radial-gradient(circle at 100% 0%, rgba(99, 102, 241, 0.14), transparent 52%), linear-gradient(135deg, rgba(255, 255, 255, 0.80), rgba(237, 239, 255, 0.56));
+  border-top: 3px solid #4f46e5;
+}
+body.has-tech-grid .res-direction-card-3d:nth-child(4n+4) {
+  background: radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.14), transparent 52%), linear-gradient(135deg, rgba(255, 255, 255, 0.80), rgba(230, 249, 243, 0.56));
+  border-top: 3px solid #0e8a72;
+}
+
+body.has-tech-grid .res-topic-card-3d {
+  background:
+    radial-gradient(circle at 100% 100%, rgba(16, 185, 129, 0.10) 0%, transparent 48%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.80) 0%, rgba(236, 245, 255, 0.54) 100%);
+  border-top: 3px solid #1254a8;
+}
+
+body.has-tech-grid .res-topic-status-badge {
+  background-color: #e6f7f1;
+  border: 1px solid #b5e9d7;
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+
+body.has-tech-grid .res-pub-year-title {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #e8f1fd 0%, #dceafe 100%);
+  border: 1px solid #bfd7fa;
+  color: #1254a8;
+  font-size: 20px;
+}
+
+/* 9. Undergraduate Curriculum Meta & Main Cards */
+body.has-tech-grid .curr-meta-card-3d:nth-child(1) {
+  background: linear-gradient(145deg, rgba(232, 243, 255, 0.88) 0%, rgba(255, 255, 255, 0.68) 100%);
+  border-top: 3.5px solid #1654a8;
+}
+body.has-tech-grid .curr-meta-card-3d:nth-child(2) {
+  background: linear-gradient(145deg, rgba(226, 248, 246, 0.88) 0%, rgba(255, 255, 255, 0.68) 100%);
+  border-top: 3.5px solid #0e8a72;
+}
+body.has-tech-grid .curr-meta-card-3d:nth-child(3) {
+  background: linear-gradient(145deg, rgba(236, 238, 255, 0.88) 0%, rgba(255, 255, 255, 0.68) 100%);
+  border-top: 3.5px solid #4f46e5;
+}
+body.has-tech-grid .curr-meta-card-3d:nth-child(4) {
+  background: linear-gradient(145deg, rgba(254, 245, 230, 0.90) 0%, rgba(255, 255, 255, 0.70) 100%);
+  border-top: 3.5px solid #d97706;
+}
+
+body.has-tech-grid .curr-card-3d {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(56, 189, 248, 0.11) 0%, transparent 45%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.80) 0%, rgba(238, 246, 255, 0.56) 100%);
+  border-top: 3px solid rgba(18, 84, 168, 0.35);
 }
 
 /* Frosted reading container on News Detail page */
 body.has-tech-grid .news-detail-container {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(241, 247, 255, 0.58) 100%
-  );
+  background:
+    radial-gradient(circle at 100% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 42%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(238, 246, 255, 0.62) 100%);
   backdrop-filter: blur(22px) saturate(135%);
   -webkit-backdrop-filter: blur(22px) saturate(135%);
-  border-top: 2px solid rgba(255, 255, 255, 0.88);
+  border-top: 4px solid #1254a8;
   border-left: 2px solid rgba(255, 255, 255, 0.88);
   border-right: 2px solid rgba(19, 34, 56, 0.08);
   border-bottom: 3.5px solid rgba(19, 34, 56, 0.11);

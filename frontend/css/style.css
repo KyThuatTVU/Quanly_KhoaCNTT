@@ -19,6 +19,7 @@
 @import 'components/postgraduate.css';
 @import 'pages/home.css';
 @import 'components/tech-grid.css';
+@import 'components/tech-reveal.css';
 
 @font-face {
 	font-family: 'Be Vietnam Pro';
@@ -81,16 +82,20 @@
 }
 
 html,
-body,
-button,
-input,
-select,
-textarea {
+body {
 	margin: 0;
 	min-height: 100%;
 	font-family: var(--font-body);
 	background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 45%, #eef2f8 100%);
 	color: var(--text);
+}
+
+button,
+input,
+select,
+textarea {
+	font-family: var(--font-body);
+	color: inherit;
 }
 
 body {
@@ -342,4 +347,217 @@ scroll-top-component {
     height: 42px;
   }
 }
+
+/* ==========================================================================
+   UNIFIED PUBLIC SECTION HEADING SCALE (All 7 User-Facing Pages)
+   ========================================================================== */
+.res-banner-title,
+.curr-banner-title,
+.coop-banner-title,
+.staff-main-title {
+  font-size: clamp(32px, 3.8vw, 48px);
+  line-height: 1.22;
+}
+
+.news-heading,
+.student-heading,
+.info-heading,
+.stats-heading,
+.alumni-heading,
+.gallery-heading,
+.overview-heading,
+.timeline-heading,
+.partners-heading,
+.deans-heading {
+  font-size: clamp(28px, 3.2vw, 44px);
+  line-height: 1.22;
+}
+
+.res-section-heading,
+.postgrad-main-heading {
+  font-size: clamp(26px, 2.8vw, 38px);
+  line-height: 1.25;
+}
+
+.staff-group-title,
+.curr-section-title,
+.student-group-title-text,
+.personal-info-heading,
+.section-title-3d,
+.papers-sub-title,
+.faq-main-heading {
+  font-size: clamp(22px, 2.3vw, 30px);
+  line-height: 1.28;
+}
+
+.admission-callout-title,
+.admissions-card-header .header-title {
+  font-size: clamp(19px, 1.8vw, 24px);
+}
+
+.news-eyebrow,
+.overview-badge {
+  font-size: 13px;
+  padding: 6px 15px;
+}
+
+.news-card-title,
+.student-section .student-card-title,
+.res-topic-title,
+.overview-card-title {
+  font-size: 17px;
+}
+
+.res-dir-title,
+.program-title {
+  font-size: clamp(18px, 1.45vw, 21px);
+}
+
+/* ==========================================================================
+   TECH PULSING BEACON DOTS FOR EYEBROWS & SUB-SECTION HEADINGS
+   ========================================================================== */
+@keyframes techBeaconBlue {
+  0% {
+    transform: scale(0.92);
+    box-shadow: 0 0 0 0 rgba(18, 84, 168, 0.58);
+    opacity: 1;
+  }
+  55% {
+    transform: scale(1.14);
+    box-shadow: 0 0 0 6px rgba(18, 84, 168, 0);
+    opacity: 0.78;
+  }
+  100% {
+    transform: scale(0.92);
+    box-shadow: 0 0 0 0 rgba(18, 84, 168, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes techBeaconEmerald {
+  0% {
+    transform: scale(0.92);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.62);
+    opacity: 1;
+  }
+  55% {
+    transform: scale(1.18);
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(0.92);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    opacity: 1;
+  }
+}
+
+/* 1. Eyebrow / Live Tag Pills (Emerald Pulsing Dot) */
+.news-eyebrow::before,
+.overview-badge::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #10b981;
+  flex-shrink: 0;
+  animation: techBeaconEmerald 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.overview-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* News category pill dots */
+.news-category-badge .news-category-dot {
+  animation: techBeaconBlue 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.news-category-badge.is-event .news-category-dot {
+  animation: techBeaconEmerald 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* 2. Sub-Section & Group Headings (Cobalt-Navy Pulsing Beacon Dot) */
+.staff-group-title,
+.res-section-heading,
+.curr-section-title,
+.student-group-title-text,
+.personal-info-heading,
+.section-title-3d,
+.papers-sub-title,
+.faq-main-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.postgrad-main-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+}
+
+.staff-group-title::before,
+.res-section-heading::before,
+.curr-section-title::before,
+.student-group-title-text::before,
+.personal-info-heading::before,
+.section-title-3d::before,
+.papers-sub-title::before,
+.faq-main-heading::before,
+.postgrad-main-heading::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #1254a8;
+  flex-shrink: 0;
+  animation: techBeaconBlue 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Small metadata tag chips (Research level, Student major) */
+.res-topic-tag,
+.student-section .student-card-major {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.res-topic-tag::before,
+.student-section .student-card-major::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #1654a8;
+  flex-shrink: 0;
+  animation: techBeaconBlue 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news-eyebrow::before,
+  .overview-badge::before,
+  .news-category-badge .news-category-dot,
+  .staff-group-title::before,
+  .res-section-heading::before,
+  .curr-section-title::before,
+  .student-group-title-text::before,
+  .personal-info-heading::before,
+  .section-title-3d::before,
+  .papers-sub-title::before,
+  .faq-main-heading::before,
+  .postgrad-main-heading::before,
+  .res-topic-tag::before,
+  .student-section .student-card-major::before {
+    animation: none;
+  }
+}
+
+
 

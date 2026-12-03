@@ -49,22 +49,22 @@
 }
 
 .hero-welcome {
-  font-family: 'Montserrat', sans-serif;
-  font-size: clamp(14px, 2.2vw, 18px);
+  font-family: var(--font-heading, 'Quicksand', 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(16px, 2vw, 22px);
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 4px;
+  letter-spacing: 3.5px;
   color: #ffa000; /* Đổi sang màu vàng cam hổ phách (Amber) cực kỳ nổi bật, không bị chìm vào nền xanh */
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   text-shadow: 0 2px 12px rgba(255, 160, 0, 0.4);
 }
 
 .hero-title {
-  font-family: 'Montserrat', 'Be Vietnam Pro', sans-serif;
-  font-size: clamp(22px, 4vw, 44px); /* Clamp responsive typography cho mobile và desktop */
-  font-weight: 900; /* Nét siêu đậm thể hiện vị thế của khoa */
+  font-family: var(--font-heading, 'Quicksand', 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(30px, 4.8vw, 56px); /* Clamp responsive typography cho mobile và desktop */
+  font-weight: 700; /* Khớp đúng weight tối đa của Quicksand (700) cho nét tiếng Việt sắc nét */
   text-transform: uppercase;
-  letter-spacing: 1.5px;
+  letter-spacing: 1px;
   /* Chuyển sắc Gradient kim loại/công nghệ 3D */
   background: linear-gradient(135deg, #ffffff 25%, #f0f9ff 60%, #bae6fd 100%);
   -webkit-background-clip: text;
@@ -83,11 +83,11 @@
 }
 
 .hero-subtitle {
-  font-family: 'Montserrat', sans-serif;
-  font-size: clamp(12px, 1.8vw, 16px);
+  font-family: var(--font-body, 'Quicksand', 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(14px, 1.8vw, 19px);
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 3px;
+  letter-spacing: 2.8px;
   color: #ffffff; /* Trắng sáng hoàn toàn */
   border-top: 1px solid rgba(255, 255, 255, 0.25);
   display: inline-block;

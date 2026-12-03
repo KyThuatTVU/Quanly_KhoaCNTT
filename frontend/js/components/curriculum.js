@@ -304,30 +304,31 @@ class CurriculumProgramComponent extends HTMLElement {
               if (semKeys.length === 0) return '<p style="color:#94a3b8;padding:20px;text-align:center;">Chưa có dữ liệu học phần.</p>';
 
               const renderCourseTable = (courses) => `
-                <table class="courses-table">
-                  <thead><tr>
-                    <th style="width:13%">Mã HP</th>
-                    <th>Tên học phần</th>
-                    <th style="width:9%;text-align:center">TC</th>
-                  </tr></thead>
-                  <tbody>
-                    ${courses.map(c => `
-                      <tr>
-                        <td class="course-code">${c.ma_hoc_phan}</td>
-                        <td class="course-name">${c.ten_hoc_phan}</td>
-                        <td class="course-credits" style="text-align:center">${c.so_tin_chi}</td>
-                      </tr>
-                    `).join('')}
-                  </tbody>
-                </table>
+                <div class="courses-table-container">
+                  <table class="courses-table">
+                    <thead><tr>
+                      <th style="width:128px">Mã HP</th>
+                      <th>Tên học phần</th>
+                      <th style="width:92px;text-align:center">Tín chỉ</th>
+                    </tr></thead>
+                    <tbody>
+                      ${courses.map(c => `
+                        <tr>
+                          <td class="course-code-cell"><span class="course-code-badge">${c.ma_hoc_phan}</span></td>
+                          <td class="course-name">${c.ten_hoc_phan}</td>
+                          <td class="course-credits-cell"><span class="course-credits-badge">${c.so_tin_chi}</span></td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
               `;
 
               const tabs = semKeys.map((k, i) => {
                 const all = semMap[k];
                 const bb = all.filter(c => c.loai_hoc_phan !== 'tu_chon');
-                const tc = all.filter(c => c.loai_hoc_phan === 'tu_chon');
                 const totalBB = bb.reduce((s, c) => s + c.so_tin_chi, 0);
-                return `<button class="sem-tab-btn ${i===0?'active':''}" data-sem="${k}">${k} <span class="sem-tc-badge">${totalBB} TC</span></button>`;
+                return `<button type="button" class="sem-tab-btn ${i===0?'active':''}" data-sem="${k}"><span>${k}</span><span class="sem-tc-badge">${totalBB} TC</span></button>`;
               }).join('');
 
               const panels = semKeys.map((k, i) => {
@@ -348,11 +349,11 @@ class CurriculumProgramComponent extends HTMLElement {
                 const electiveHtml = tc.length === 0 ? '' : `
                   <div class="sem-elective-section">
                     <div class="sem-elective-header">
-                      <span class="sem-elective-icon">📋</span>
-                      <span>Học phần tự chọn <em style="color:#94a3b8;font-size:12px;">(chọn theo định hướng)</em></span>
+                      <span class="sem-group-label">Học phần tự chọn</span>
+                      <span class="sem-group-meta">Chọn theo định hướng chuyên ngành</span>
                     </div>
                     ${electiveKeys.map(g => `
-                      ${electiveKeys.length > 1 ? `<div class="sem-track-label ${g === 'KTPM' ? 'track-ktpm' : g === 'Mạng & TT' ? 'track-mtt' : 'track-chung'}">🎯 Định hướng: ${g}</div>` : ''}
+                      ${electiveKeys.length > 1 ? `<div class="sem-track-label ${g === 'KTPM' ? 'track-ktpm' : g === 'Mạng & TT' ? 'track-mtt' : 'track-chung'}">Định hướng: ${g}</div>` : ''}
                       ${renderCourseTable(electiveGroups[g])}
                     `).join('')}
                   </div>
@@ -362,10 +363,10 @@ class CurriculumProgramComponent extends HTMLElement {
                   <div class="sem-tab-panel ${i===0?'active':''}" data-sem="${k}">
                     ${bb.length > 0 ? `
                       <div class="sem-required-header">
-                        <span>📚 Học phần bắt buộc</span>
+                        <span class="sem-group-label">Học phần bắt buộc</span>
+                        <span class="sem-group-total">${bb.length} học phần · <strong>${totalBB} tín chỉ</strong></span>
                       </div>
                       ${renderCourseTable(bb)}
-                      <div class="sem-total-row">Tổng bắt buộc: <strong>${totalBB} tín chỉ</strong></div>
                     ` : ''}
                     ${electiveHtml}
                   </div>
@@ -392,7 +393,7 @@ class CurriculumProgramComponent extends HTMLElement {
               <div class="career-col">
                 <div class="career-col-header">
                   <span class="career-col-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f6fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="career-svg-icon" style="display: block;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="career-svg-icon" style="display: block;">
                       <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
                       <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
                     </svg>
@@ -413,7 +414,7 @@ class CurriculumProgramComponent extends HTMLElement {
               <div class="career-col">
                 <div class="career-col-header">
                   <span class="career-col-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00b4d8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="career-svg-icon" style="display: block;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="career-svg-icon" style="display: block;">
                       <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
                       <line x1="9" y1="22" x2="9" y2="16"></line>
                       <line x1="15" y1="22" x2="15" y2="16"></line>

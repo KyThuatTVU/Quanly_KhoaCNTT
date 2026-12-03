@@ -2,6 +2,7 @@
 import { IdleWatcher } from './utils/idleWatcher.js';
 import { RealtimeClient } from './utils/realtimeClient.js';
 import { initTechGrid } from './utils/techGrid.js';
+import { initTechReveal } from './utils/techReveal.js';
 import './components/navbar.js';
 import './components/slider.js';
 import './components/stats.js';
@@ -72,8 +73,9 @@ class FaviconManager {
   }
 }
 
-// Initialize IT Square Tech Grid background immediately when DOM is ready
+// Initialize IT Square Tech Grid background & Tech Scroll-Reveal immediately
 initTechGrid();
+initTechReveal();
 
 // Global application logic
 document.addEventListener('DOMContentLoaded', () => {
