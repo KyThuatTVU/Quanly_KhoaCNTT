@@ -19,6 +19,12 @@ if (btnGoogle) {
   btnGoogle.href = `${backendBase}/auth/google`;
 }
 
+// Fallback đường dẫn có .html khi chạy local Live Server (:5500)
+const btnLecturerLogin = document.getElementById('btnLecturerLogin');
+if (btnLecturerLogin && window.location.port === '5500') {
+  btnLecturerLogin.href = 'lecturer/login.html';
+}
+
 // Kiểm tra nếu đã đăng nhập admin
 (async () => {
   try {

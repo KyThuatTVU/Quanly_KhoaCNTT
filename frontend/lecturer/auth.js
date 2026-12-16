@@ -47,9 +47,13 @@ export function authFetch(url, options = {}) {
 // ── Redirect helper for clean URLs vs local .html files ──────────────────
 export function getRedirectUrl(page) {
   if (window.location.port === '5500') {
-    return page === 'login' ? '/lecturer/login.html' : '/lecturer/dashboard.html';
+    if (page === 'login') return './login.html';
+    if (page === 'forgot-password') return './forgot-password.html';
+    return './dashboard.html';
   }
-  return page === 'login' ? '/lecturer-login' : '/lecturer';
+  if (page === 'login') return '/lecturer/login';
+  if (page === 'forgot-password') return '/lecturer/forgot-password';
+  return '/lecturer/';
 }
 
 // ── Auth guard ────────────────────────────────────────────────────────────────

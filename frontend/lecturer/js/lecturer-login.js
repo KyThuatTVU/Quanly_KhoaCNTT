@@ -2,6 +2,14 @@ import { saveToken, authFetch, getRedirectUrl } from '../auth.js';
 
 const API_BASE = `${window.location.port === '5500' ? 'http://localhost:5000' : ''}`;
 
+// Fallback đường dẫn có .html khi chạy local Live Server (:5500)
+if (window.location.port === '5500') {
+  const forgotLink = document.getElementById('linkForgotPassword');
+  if (forgotLink) forgotLink.href = 'forgot-password.html';
+  const adminLink = document.getElementById('linkAdminLogin');
+  if (adminLink) adminLink.href = '../admin-login.html';
+}
+
 // Toggle hiện/ẩn mật khẩu
 document.getElementById('togglePassword').addEventListener('click', () => {
   const input = document.getElementById('password');
