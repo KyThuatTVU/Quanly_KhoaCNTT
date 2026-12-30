@@ -42,6 +42,7 @@ export function mapCreatePayload(entityKey, payload) {
       data.so_noi_bo       = payload.so_noi_bo || null;
       data.so_dien_thoai   = payload.so_dien_thoai || null;
       data.linh_vuc_nghien_cuu = payload.linh_vuc_nghien_cuu || null;
+      data.link_chi_tiet   = payload.link_chi_tiet ? String(payload.link_chi_tiet).trim() : null;
       break;
 
     case 'staffGroups':

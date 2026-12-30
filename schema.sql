@@ -88,6 +88,7 @@ CREATE TABLE `nhan_vien` (
   `so_noi_bo`         VARCHAR(50) DEFAULT NULL COMMENT 'Số máy nội bộ',
   `so_dien_thoai`     VARCHAR(50) DEFAULT NULL COMMENT 'Số điện thoại liên hệ',
   `linh_vuc_nghien_cuu` TEXT DEFAULT NULL COMMENT 'Lĩnh vực nghiên cứu tóm tắt',
+  `link_chi_tiet`     VARCHAR(500) DEFAULT NULL COMMENT 'URL trang chi tiết giảng viên (TMS/CET)',
   `ngay_tao`          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `ngay_cap_nhat`     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT `fk_nhanvien_nhom` FOREIGN KEY (`nhom_id`) REFERENCES `nhom_nhan_su` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE

@@ -87,7 +87,7 @@ export async function renderEntityPanel(container, entityKey) {
         case 'visitingLecturers': {
           displayTitle = `[Cán bộ] ${item.ho_ten}`;
           const gName = item.nhom_id === 1 ? 'Ban Lãnh đạo' : (item.nhom_id === 3 ? 'GV Thỉnh giảng' : 'Giảng viên & Trợ giảng');
-          displaySub = `Chức vụ: ${item.chuc_vu || 'Chưa cập nhật'} | Học vị: ${item.hoc_vi || 'Cử nhân'} | Nhóm: ${gName}${item.so_noi_bo ? ' | Nội bộ: ' + item.so_noi_bo : ''}${item.so_dien_thoai ? ' | ĐT: ' + item.so_dien_thoai : ''}`;
+          displaySub = `Chức vụ: ${item.chuc_vu || 'Chưa cập nhật'} | Học vị: ${item.hoc_vi || 'Cử nhân'} | Nhóm: ${gName}${item.so_noi_bo ? ' | Nội bộ: ' + item.so_noi_bo : ''}${item.so_dien_thoai ? ' | ĐT: ' + item.so_dien_thoai : ''}${item.link_chi_tiet ? ' | 🔗 Đã gắn link TMS/CET' : ''}`;
           break;
         }
         case 'staffProfiles': {
@@ -966,6 +966,10 @@ export function generateFormFields(entityKey, data) {
         <div class="form-group">
           <label>Đơn vị công tác chính</label>
           <input type="text" name="don_vi_cong_tac" value="${data.don_vi_cong_tac || 'Khoa Công nghệ thông tin'}" placeholder="VD: Khoa Công nghệ thông tin">
+        </div>
+        <div class="form-group full-width">
+          <label>Link chi tiết giảng viên (TMS / CET)</label>
+          <input type="url" name="link_chi_tiet" value="${data.link_chi_tiet || ''}" placeholder="VD: https://tms.tvu.edu.vn/Info?id=lamnn (Để trống sẽ mở hồ sơ nội bộ)">
         </div>
         ${renderImageField('Ảnh đại diện (Tải lên từ máy)', 'anh_ca_nhan_url', data.anh_ca_nhan_url, 'upload_staff_avatar_input', 'field_anh_ca_nhan_url')}
         <div class="form-group">

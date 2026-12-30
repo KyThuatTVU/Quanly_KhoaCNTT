@@ -31,6 +31,11 @@ export function mapUpdatePayload(entityKey, payload) {
     delete data.anh_url;
   }
 
+  // Nếu cập nhật 1 phần cho nhân sự (VD: bổ nhiệm/chuyển nhóm) không gửi link_chi_tiet -> giữ nguyên link cũ
+  if (entityKey === 'staff' && payload.link_chi_tiet === undefined) {
+    delete data.link_chi_tiet;
+  }
+
   // Nếu là tài khoản giảng viên và không nhập mật khẩu mới -> giữ nguyên mật khẩu cũ
   if (entityKey === 'lecturerAccounts' && !payload.mat_khau) {
     delete data.mat_khau_hash;

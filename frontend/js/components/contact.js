@@ -6,6 +6,9 @@
  * Statically coded for speed and reliability, preserving TVU identity.
  */
 
+import { StaffService } from '../services/staffService.js';
+import { sanitizeUrl } from '../utils/sanitize.js';
+
 class CooperationContactComponent extends HTMLElement {
   constructor() {
     super();
@@ -15,6 +18,52 @@ class CooperationContactComponent extends HTMLElement {
   connectedCallback() {
     this.resolveAssetPrefix();
     this.render();
+    this.syncDetailLinksFromDatabase();
+
+    window.addEventListener('sit-data-updated', (e) => {
+      if (e.detail && (e.detail.entity.includes('staff') || e.detail.entity.includes('dean') || e.detail.entity.includes('lecturer'))) {
+        this.syncDetailLinksFromDatabase();
+      }
+    });
+  }
+
+  /**
+   * Synchronize detail button hrefs with `link_chi_tiet` from database if updated in Admin
+   */
+  async syncDetailLinksFromDatabase() {
+    try {
+      const staffList = await StaffService.getStaffList();
+      if (!Array.isArray(staffList) || staffList.length === 0) return;
+
+      const links = this.querySelectorAll('.dean-detail-btn-3d[data-staff-name]');
+      links.forEach(linkEl => {
+        const expectedEmail = (linkEl.dataset.staffEmail || '').toLowerCase().trim();
+        const expectedName  = (linkEl.dataset.staffName  || '').toLowerCase().trim();
+
+        const matched = staffList.find(s =>
+          (expectedEmail && (s.email || '').toLowerCase().trim() === expectedEmail) ||
+          (expectedName && (s.ho_ten || '').toLowerCase().includes(expectedName))
+        );
+
+        if (!matched || !Object.prototype.hasOwnProperty.call(matched, 'link_chi_tiet')) return;
+
+        const raw = typeof matched.link_chi_tiet === 'string' ? matched.link_chi_tiet.trim() : '';
+        const safe = raw && raw !== '#' ? sanitizeUrl(raw, { fallback: '' }) : '';
+        if (safe) {
+          const href = /^https?:\/\//i.test(safe) ? safe : `https://${safe}`;
+          linkEl.setAttribute('href', href);
+          linkEl.setAttribute('target', '_blank');
+          linkEl.setAttribute('rel', 'noopener noreferrer');
+        } else if (matched.id) {
+          // Admin đã xóa link TMS -> fallback về hồ sơ nội bộ
+          linkEl.setAttribute('href', `${this.assetPrefix}staff/?id=${matched.id}`);
+          linkEl.removeAttribute('target');
+          linkEl.removeAttribute('rel');
+        }
+      });
+    } catch (err) {
+      console.warn('[ContactComponent] Không thể đồng bộ link_chi_tiet từ CSDL, giữ link mặc định CET/TMS:', err);
+    }
   }
 
   /**
@@ -105,7 +154,7 @@ class CooperationContactComponent extends HTMLElement {
                 </div>
                 
                 <div class="dean-card-footer-center">
-                  <a href="${this.assetPrefix}staff/?id=4" class="dean-detail-btn-3d">
+                  <a href="https://tms.tvu.edu.vn/Info?id=lamnn" target="_blank" rel="noopener noreferrer" data-staff-email="lamnn@tvu.edu.vn" data-staff-name="nguyễn nhứt lam" class="dean-detail-btn-3d">
                     <span>Xem chi tiết</span>
                   </a>
                 </div>
@@ -151,7 +200,7 @@ class CooperationContactComponent extends HTMLElement {
                 </div>
                 
                 <div class="dean-card-footer-center">
-                  <a href="${this.assetPrefix}staff/?id=7" class="dean-detail-btn-3d">
+                  <a href="https://tms.tvu.edu.vn/Info?id=oane" target="_blank" rel="noopener noreferrer" data-staff-email="oane@tvu.edu.vn" data-staff-name="thạch kọng saoane" class="dean-detail-btn-3d">
                     <span>Xem chi tiết</span>
                   </a>
                 </div>
@@ -197,7 +246,7 @@ class CooperationContactComponent extends HTMLElement {
                 </div>
                 
                 <div class="dean-card-footer-center">
-                  <a href="${this.assetPrefix}staff/" class="dean-detail-btn-3d">
+                  <a href="https://tms.tvu.edu.vn/Info?id=diemhanh_tvu" target="_blank" rel="noopener noreferrer" data-staff-email="diemhanh_tvu@tvu.edu.vn" data-staff-name="nguyễn trần diễm hạnh" class="dean-detail-btn-3d">
                     <span>Xem chi tiết</span>
                   </a>
                 </div>
@@ -243,7 +292,7 @@ class CooperationContactComponent extends HTMLElement {
                 </div>
                 
                 <div class="dean-card-footer-center">
-                  <a href="${this.assetPrefix}staff/" class="dean-detail-btn-3d">
+                  <a href="https://tms.tvu.edu.vn/Info?id=nhiemnb" target="_blank" rel="noopener noreferrer" data-staff-email="nhiemnb@tvu.edu.vn" data-staff-name="nguyễn bá nhiệm" class="dean-detail-btn-3d">
                     <span>Xem chi tiết</span>
                   </a>
                 </div>
@@ -289,7 +338,7 @@ class CooperationContactComponent extends HTMLElement {
                 </div>
                 
                 <div class="dean-card-footer-center">
-                  <a href="${this.assetPrefix}staff/" class="dean-detail-btn-3d">
+                  <a href="https://tms.tvu.edu.vn/Info?id=lpdu" target="_blank" rel="noopener noreferrer" data-staff-email="lpdu@tvu.edu.vn" data-staff-name="lê phong dũ" class="dean-detail-btn-3d">
                     <span>Xem chi tiết</span>
                   </a>
                 </div>

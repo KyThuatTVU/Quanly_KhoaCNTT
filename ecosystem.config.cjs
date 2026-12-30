@@ -20,6 +20,7 @@ module.exports = {
       max_memory_restart: '500M', // Khởi động lại nếu worker chiếm dụng quá 500MB RAM
       env: {
         NODE_ENV: 'production',
+        HOST: '127.0.0.1',
         PORT: 5000
       }
     }

@@ -21,12 +21,19 @@ const pool = mysql.createPool({
   charset:          'utf8mb4'
 });
 
-// Verify connectivity on startup
+// Verify connectivity and ensure schema migrations on startup
 (async () => {
   try {
     const conn = await pool.getConnection();
     console.log('✅ Kết nối MySQL thành công!');
-    conn.release();
+    try {
+      const { ensureStaffDetailLinks } = await import('./migrations/migrate_staff_detail_links.js');
+      await ensureStaffDetailLinks(conn, { forceUpdate: false });
+    } catch (migErr) {
+      console.warn('⚠️  Không thể kiểm tra migration link_chi_tiet:', migErr.message);
+    } finally {
+      conn.release();
+    }
   } catch (err) {
     console.error('❌ Lỗi kết nối MySQL:', err.message);
     console.warn('⚠️  Kiểm tra MySQL đang chạy và thông tin trong .env đúng.');

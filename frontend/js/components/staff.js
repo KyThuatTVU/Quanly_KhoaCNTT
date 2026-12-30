@@ -8,6 +8,7 @@
  */
 
 import { StaffService } from '../services/staffService.js';
+import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
 
 class StaffDirectoryComponent extends HTMLElement {
   constructor() {
@@ -126,6 +127,31 @@ class StaffDirectoryComponent extends HTMLElement {
   }
 
   /**
+   * Resolve sanitized external detail URL (TMS/CET) if configured for a staff member
+   */
+  getExternalDetailUrl(staff) {
+    const raw = (staff && typeof staff.link_chi_tiet === 'string') ? staff.link_chi_tiet.trim() : '';
+    if (!raw || raw === '#') return '';
+    const safe = sanitizeUrl(raw, { fallback: '' });
+    if (!safe) return '';
+    if (/^https?:\/\//i.test(safe)) return safe;
+    return `https://${safe}`;
+  }
+
+  /**
+   * Open external detail link in a new tab if configured; otherwise open internal profile view
+   */
+  openStaffDetail(staffId) {
+    const staff = this.staffList.find(s => String(s.id) === String(staffId));
+    const externalUrl = this.getExternalDetailUrl(staff);
+    if (externalUrl) {
+      window.open(externalUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    this.showProfile(staffId);
+  }
+
+  /**
    * Transition to the detailed profile view of a staff member
    */
   async showProfile(staffId) {
@@ -237,8 +263,11 @@ class StaffDirectoryComponent extends HTMLElement {
         </div>
       `;
 
+      const externalUrl = this.getExternalDetailUrl(item);
+      const safeExternalUrl = externalUrl ? escapeHtml(externalUrl) : '';
+
       return `
-        <div class="staff-card-3d-wrap" onclick="this.closest('staff-directory-component').showProfile(${item.id})">
+        <div class="staff-card-3d-wrap" onclick="this.closest('staff-directory-component').openStaffDetail(${item.id})">
           <div class="staff-card-3d">
             ${avatarHtml}
             <div class="staff-info-col">
@@ -274,10 +303,17 @@ class StaffDirectoryComponent extends HTMLElement {
               </div>
 
               <div class="staff-action-row">
-                <button type="button" class="staff-detail-btn" title="Xem hồ sơ khoa học chi tiết">
-                  <span>Thông tin chi tiết</span>
-                  <span class="btn-arrow">→</span>
-                </button>
+                ${safeExternalUrl ? `
+                  <a href="${safeExternalUrl}" target="_blank" rel="noopener noreferrer" class="staff-detail-btn" onclick="event.stopPropagation()" title="Xem lý lịch khoa học chi tiết trên hệ thống TVU">
+                    <span>Thông tin chi tiết</span>
+                    <span class="btn-arrow">→</span>
+                  </a>
+                ` : `
+                  <button type="button" class="staff-detail-btn" title="Xem hồ sơ khoa học chi tiết">
+                    <span>Thông tin chi tiết</span>
+                    <span class="btn-arrow">→</span>
+                  </button>
+                `}
               </div>
             </div>
           </div>
@@ -592,6 +628,12 @@ class StaffDirectoryComponent extends HTMLElement {
                   <li>
                     <span class="info-label">💻 Github:</span>
                     <span class="info-val"><a href="${pData.github_url}" target="_blank">Xem Link</a></span>
+                  </li>
+                ` : ''}
+                ${this.getExternalDetailUrl(staff) ? `
+                  <li>
+                    <span class="info-label">🔗 Lý lịch khoa học (TVU):</span>
+                    <span class="info-val"><a href="${escapeHtml(this.getExternalDetailUrl(staff))}" target="_blank" rel="noopener noreferrer">Xem hồ sơ trên TMS TVU</a></span>
                   </li>
                 ` : ''}
                 ${pData.website_ca_nhan && pData.website_ca_nhan !== '#' ? `
