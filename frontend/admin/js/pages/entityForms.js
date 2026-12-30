@@ -4,6 +4,7 @@
  */
 
 import { AdminApiService } from '../services/adminApiService.js';
+import { escapeHtml, sanitizeUrl } from '../../../js/utils/sanitize.js';
 
 export async function renderEntityPanel(container, entityKey) {
   container.innerHTML = `<div style="padding:40px; text-align:center; color:var(--admin-text-muted);">Đang tải dữ liệu...</div>`;
@@ -80,6 +81,7 @@ export async function renderEntityPanel(container, entityKey) {
     this.currentEntityData.forEach((item, idx) => {
       let displayTitle = '';
       let displaySub = '';
+      let displaySubIsHtml = false;
        switch (entityKey) {
         case 'staff':
         case 'deans':
@@ -129,11 +131,13 @@ export async function renderEntityPanel(container, entityKey) {
         }
         case 'students':
           displayTitle = `[🏆 ${item.chuyen_muc || 'Sinh viên tiêu biểu'}] ${item.ten_doi_ca_nhan}`;
-          displaySub = `Ngành/Lớp: ${item.nganh_hoc} | GVHD: ${item.giang_vien_huong_dan || 'Không có'} <br><small><strong>Thành tích:</strong> ${item.thanh_tich}</small>`;
+          displaySub = `Ngành/Lớp: ${escapeHtml(item.nganh_hoc || '')} | GVHD: ${escapeHtml(item.giang_vien_huong_dan || 'Không có')} <br><small><strong>Thành tích:</strong> ${escapeHtml(item.thanh_tich || '')}</small>`;
+          displaySubIsHtml = true;
           break;
         case 'alumni':
           displayTitle = `[Cựu sinh viên tiêu biểu] ${item.ho_ten}`;
-          displaySub = `Chức vụ: ${item.chuc_danh_cong_ty} <br><small><strong>Cảm nhận:</strong> ${item.trich_dan_cam_nhan}</small>`;
+          displaySub = `Chức vụ: ${escapeHtml(item.chuc_danh_cong_ty || '')} <br><small><strong>Cảm nhận:</strong> ${escapeHtml(item.trich_dan_cam_nhan || '')}</small>`;
+          displaySubIsHtml = true;
           break;
         case 'homepageAdmissions':
           displayTitle = `[Tuyển sinh] ${item.tieu_de_box}`;
@@ -257,10 +261,16 @@ export async function renderEntityPanel(container, entityKey) {
       const matchedStaff = entityKey === 'lecturerAccounts' ? this.staffList.find(s => s.id === item.nhan_vien_id) : null;
       const rawImg = (matchedStaff ? matchedStaff.anh_ca_nhan_url : null) || item.anh_ca_nhan_url || item.hinh_anh_url || item.file_anh_url || item.logo_url || item.src_chinh || item.avatar_url || null;
       const img = this.formatAdminImgUrl(rawImg);
+      const safeImg = img ? escapeHtml(sanitizeUrl(img, { fallback: '' })) : '';
       const cleanName = String(displayTitle || '').replace(/^\[[^\]]+\]\s*/, '').trim();
       const initials = cleanName
         ? cleanName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase()
         : `#${idx + 1}`;
+      const safeTitle = escapeHtml(displayTitle);
+      const safeSub = displaySub ? (displaySubIsHtml ? displaySub : escapeHtml(displaySub)) : '';
+      const safeInitials = escapeHtml(initials);
+      const safeDate = escapeHtml(item.ngay_cap_nhat || item.ngay_tao || '2026-08-09');
+      const safeId = escapeHtml(item.id);
 
       rowsHtml += `
         <tr>
@@ -268,18 +278,18 @@ export async function renderEntityPanel(container, entityKey) {
           <td>
             <div class="table-avatar-cell">
               <div class="table-avatar-circle">
-                ${img
-                  ? `<img src="${img}" class="table-img" alt="" onerror="this.remove()">`
-                  : `<span>${initials}</span>`
+                ${safeImg
+                  ? `<img src="${safeImg}" class="table-img" alt="" onerror="this.remove()">`
+                  : `<span>${safeInitials}</span>`
                 }
               </div>
               <div>
-                <div class="table-entity-title">${displayTitle}</div>
-                ${displaySub ? `<div class="table-entity-sub">${displaySub}</div>` : ''}
+                <div class="table-entity-title">${safeTitle}</div>
+                ${safeSub ? `<div class="table-entity-sub">${safeSub}</div>` : ''}
               </div>
             </div>
           </td>
-          <td>${item.ngay_cap_nhat || item.ngay_tao || '2026-08-09'}</td>
+          <td>${safeDate}</td>
           <td>
             ${(() => {
               if (entityKey === 'lecturerAccounts') {
@@ -295,7 +305,7 @@ export async function renderEntityPanel(container, entityKey) {
           </td>
           <td class="col-actions">
             <div class="table-actions-cell">
-              <button type="button" class="btn-icon-action edit" data-id="${item.id}" title="Chỉnh sửa" aria-label="Chỉnh sửa">
+              <button type="button" class="btn-icon-action edit" data-id="${safeId}" title="Chỉnh sửa" aria-label="Chỉnh sửa">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 20h9"></path>
                   <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
@@ -303,7 +313,7 @@ export async function renderEntityPanel(container, entityKey) {
                 <span>Sửa</span>
               </button>
               ${item.is_new_profile ? '' : `
-              <button type="button" class="btn-icon-action delete" data-id="${item.id}" title="Xóa" aria-label="Xóa">
+              <button type="button" class="btn-icon-action delete" data-id="${safeId}" title="Xóa" aria-label="Xóa">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="3 6 5 6 21 6"></polyline>
                   <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -838,10 +848,12 @@ export function generateFormFields(entityKey, data) {
   };
    const renderImageField = (label, name, value, fileInputId, targetId) => {
     const filteredVal = filterDefaultImg(value);
+    const safeFilteredVal = escapeHtml(filteredVal);
+    const safePreviewUrl = filteredVal ? escapeHtml(sanitizeUrl(this.formatAdminImgUrl(filteredVal), { fallback: '' })) : '';
     return `
       <div class="form-group full-width form-group-image">
         <label>${label}</label>
-        <input type="hidden" name="${name}" id="${targetId}" value="${filteredVal}">
+        <input type="hidden" name="${name}" id="${targetId}" value="${safeFilteredVal}">
         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
           <button type="button" class="btn-upload-label" data-file-input-id="${fileInputId}" style="background: var(--admin-primary); color: #fff; padding: 10px 16px; border-radius: var(--radius-md); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 600; margin: 0; box-shadow: var(--shadow-sm); transition: all 0.2s; border: 0;">
             📁 Chọn ảnh & Tải lên từ máy
@@ -850,7 +862,7 @@ export function generateFormFields(entityKey, data) {
           <span style="font-size: 0.8rem; color: var(--admin-text-muted);">Hỗ trợ: JPG, PNG, WEBP (Tự động nén & tối ưu)</span>
         </div>
         <div style="margin-top: 10px;">
-          <img id="preview_${targetId}" src="${filteredVal ? this.formatAdminImgUrl(filteredVal) : ''}" style="max-width: 140px; max-height: 140px; border-radius: var(--radius-md); object-fit: cover; border: 1px solid var(--admin-card-border); box-shadow: var(--shadow-3d-sm); background: #ffffff; ${filteredVal ? '' : 'display: none;'}" onerror="this.style.display='none'">
+          <img id="preview_${targetId}" src="${safePreviewUrl}" style="max-width: 140px; max-height: 140px; border-radius: var(--radius-md); object-fit: cover; border: 1px solid var(--admin-card-border); box-shadow: var(--shadow-3d-sm); background: #ffffff; ${safePreviewUrl ? '' : 'display: none;'}" onerror="this.style.display='none'">
         </div>
       </div>
     `;
@@ -867,7 +879,7 @@ export function generateFormFields(entityKey, data) {
       let lecturerOptions = '';
       if (lecturersList.length > 0) {
         lecturerOptions = lecturersList.map(s => 
-          `<option value="${s.id}">${s.ho_ten} (${s.chuc_vu || 'Giảng viên'}, ${s.hoc_vi || 'Thạc sĩ'})</option>`
+          `<option value="${escapeHtml(s.id)}">${escapeHtml(s.ho_ten || '')} (${escapeHtml(s.chuc_vu || 'Giảng viên')}, ${escapeHtml(s.hoc_vi || 'Thạc sĩ')})</option>`
         ).join('');
       } else {
         lecturerOptions = '<option value="">-- Không có giảng viên khả dụng để bổ nhiệm --</option>';
@@ -895,14 +907,14 @@ export function generateFormFields(entityKey, data) {
     } else {
       // Form sửa hoặc thêm giảng viên/lãnh đạo bình thường
       html += `
-        <input type="hidden" name="nhom_id" id="field_nhom_id" value="${isDean ? '1' : (isVisiting ? '3' : (isLecturer ? '2' : (data.nhom_id || '2')))}">
+        <input type="hidden" name="nhom_id" id="field_nhom_id" value="${isDean ? '1' : (isVisiting ? '3' : (isLecturer ? '2' : escapeHtml(data.nhom_id || '2')))}">
         <div class="form-group">
           <label>Họ và tên Giảng viên (*)</label>
-          <input type="text" name="main_title" value="${data.ho_ten || ''}" required placeholder="VD: TS. Nguyễn Nhứt Lam">
+          <input type="text" name="main_title" value="${escapeHtml(data.ho_ten || '')}" required placeholder="VD: TS. Nguyễn Nhứt Lam">
         </div>
         <div class="form-group">
           <label>Chức vụ (*)</label>
-          <input type="text" name="chuc_vu" value="${data.chuc_vu || ''}" required placeholder="VD: Trưởng khoa, Giảng viên">
+          <input type="text" name="chuc_vu" value="${escapeHtml(data.chuc_vu || '')}" required placeholder="VD: Trưởng khoa, Giảng viên">
         </div>
       `;
        if (!isDean && !isLecturer && !isVisiting) {
@@ -915,7 +927,7 @@ export function generateFormFields(entityKey, data) {
                 if (this.staffGroupsList && this.staffGroupsList.length > 0) {
                   const sorted = [...this.staffGroupsList].sort((a, b) => (a.thu_tu || 0) - (b.thu_tu || 0));
                   return sorted.map(g => 
-                    `<option value="${g.id}" ${String(g.id) === String(data.nhom_id || 2) ? 'selected' : ''}>${g.ten_nhom}</option>`
+                    `<option value="${escapeHtml(g.id)}" ${String(g.id) === String(data.nhom_id || 2) ? 'selected' : ''}>${escapeHtml(g.ten_nhom || '')}</option>`
                   ).join('');
                 }
                 return `
@@ -945,31 +957,31 @@ export function generateFormFields(entityKey, data) {
         </div>
         <div class="form-group">
           <label>Ngạch viên chức</label>
-          <input type="text" name="ngach_vien_chuc" value="${data.ngach_vien_chuc || 'Giảng viên'}" placeholder="Giảng viên chính / Giảng viên cao cấp">
+          <input type="text" name="ngach_vien_chuc" value="${escapeHtml(data.ngach_vien_chuc || 'Giảng viên')}" placeholder="Giảng viên chính / Giảng viên cao cấp">
         </div>
         <div class="form-group">
           <label>Email công vụ (@tvu.edu.vn)</label>
-          <input type="email" name="email" value="${data.email || ''}" placeholder="lamnn@tvu.edu.vn">
+          <input type="email" name="email" value="${escapeHtml(data.email || '')}" placeholder="lamnn@tvu.edu.vn">
         </div>
         <div class="form-group">
           <label>Số máy nội bộ (Extension)</label>
-          <input type="text" name="so_noi_bo" value="${data.so_noi_bo || ''}" placeholder="VD: 123 hoặc 104">
+          <input type="text" name="so_noi_bo" value="${escapeHtml(data.so_noi_bo || '')}" placeholder="VD: 123 hoặc 104">
         </div>
         <div class="form-group">
           <label>Số điện thoại di động / liên hệ</label>
-          <input type="text" name="so_dien_thoai" value="${data.so_dien_thoai || ''}" placeholder="VD: 0919 556 441">
+          <input type="text" name="so_dien_thoai" value="${escapeHtml(data.so_dien_thoai || '')}" placeholder="VD: 0919 556 441">
         </div>
         <div class="form-group">
           <label>Lĩnh vực nghiên cứu chính (Hiển thị trên thẻ)</label>
-          <textarea name="linh_vuc_nghien_cuu" rows="2" placeholder="VD: Graph neural network; Social network analysis; Deep learning for smart city; AI">${data.linh_vuc_nghien_cuu || ''}</textarea>
+          <textarea name="linh_vuc_nghien_cuu" rows="2" placeholder="VD: Graph neural network; Social network analysis; Deep learning for smart city; AI">${escapeHtml(data.linh_vuc_nghien_cuu || '')}</textarea>
         </div>
         <div class="form-group">
           <label>Đơn vị công tác chính</label>
-          <input type="text" name="don_vi_cong_tac" value="${data.don_vi_cong_tac || 'Khoa Công nghệ thông tin'}" placeholder="VD: Khoa Công nghệ thông tin">
+          <input type="text" name="don_vi_cong_tac" value="${escapeHtml(data.don_vi_cong_tac || 'Khoa Công nghệ thông tin')}" placeholder="VD: Khoa Công nghệ thông tin">
         </div>
         <div class="form-group full-width">
           <label>Link chi tiết giảng viên (TMS / CET)</label>
-          <input type="url" name="link_chi_tiet" value="${data.link_chi_tiet || ''}" placeholder="VD: https://tms.tvu.edu.vn/Info?id=lamnn (Để trống sẽ mở hồ sơ nội bộ)">
+          <input type="url" name="link_chi_tiet" value="${escapeHtml(data.link_chi_tiet || '')}" placeholder="VD: https://tms.tvu.edu.vn/Info?id=lamnn (Để trống sẽ mở hồ sơ nội bộ)">
         </div>
         ${renderImageField('Ảnh đại diện (Tải lên từ máy)', 'anh_ca_nhan_url', data.anh_ca_nhan_url, 'upload_staff_avatar_input', 'field_anh_ca_nhan_url')}
         <div class="form-group">
@@ -1006,30 +1018,30 @@ export function generateFormFields(entityKey, data) {
       </div>
       <div class="form-group">
         <label>Email liên hệ (*)</label>
-        <input type="email" name="email" value="${data.email || ''}" required placeholder="VD: giangvien@tvu.edu.vn">
+        <input type="email" name="email" value="${escapeHtml(data.email || '')}" required placeholder="VD: giangvien@tvu.edu.vn">
       </div>
       <div class="form-group">
         <label>Học vị</label>
-        <input type="text" name="hoc_vi" value="${data.hoc_vi || 'Thạc sĩ'}" placeholder="VD: Thạc sĩ, Tiến sĩ">
+        <input type="text" name="hoc_vi" value="${escapeHtml(data.hoc_vi || 'Thạc sĩ')}" placeholder="VD: Thạc sĩ, Tiến sĩ">
       </div>
       <div class="form-group">
         <label>Ngạch viên chức</label>
-        <input type="text" name="ngach_vien_chuc" value="${data.ngach_vien_chuc || 'Giảng viên'}" placeholder="VD: Giảng viên, Giảng viên chính">
+        <input type="text" name="ngach_vien_chuc" value="${escapeHtml(data.ngach_vien_chuc || 'Giảng viên')}" placeholder="VD: Giảng viên, Giảng viên chính">
       </div>
       <div class="form-group">
         <label>Học hàm</label>
-        <input type="text" name="hoc_ham" value="${data.hoc_ham || ''}" placeholder="VD: Giáo sư, Phó giáo sư (nếu có)">
+        <input type="text" name="hoc_ham" value="${escapeHtml(data.hoc_ham || '')}" placeholder="VD: Giáo sư, Phó giáo sư (nếu có)">
       </div>
       <div class="form-group">
         <label>Đơn vị công tác</label>
-        <input type="text" name="don_vi_cong_tac" value="${data.don_vi_cong_tac || 'Khoa Công nghệ thông tin, Trường Kỹ thuật và Công nghệ, Đại học Trà Vinh'}" placeholder="VD: Bộ môn Công nghệ thông tin">
+        <input type="text" name="don_vi_cong_tac" value="${escapeHtml(data.don_vi_cong_tac || 'Khoa Công nghệ thông tin, Trường Kỹ thuật và Công nghệ, Đại học Trà Vinh')}" placeholder="VD: Bộ môn Công nghệ thông tin">
       </div>
       <div class="form-group">
         <label>Lĩnh vực nghiên cứu</label>
-        <textarea name="linh_vuc_nghien_cuu" rows="3" placeholder="Các hướng nghiên cứu chính...">${(() => {
+        <textarea name="linh_vuc_nghien_cuu" rows="3" placeholder="Các hướng nghiên cứu chính...">${escapeHtml((() => {
           const raw = data.linh_vuc_nghien_cuu || '';
           return raw.split('||hide:')[0] || '';
-        })()}</textarea>
+        })())}</textarea>
       </div>
       <div class="form-group" style="margin-top: 6px; padding: 16px; border: 1px solid var(--admin-card-border); border-radius: var(--radius-md); background: rgba(0,0,0,0.02); display: flex; flex-direction: column; gap: 10px;">
         <label style="color: var(--admin-accent); font-weight: 700; margin-bottom: 2px;">👁️ Ẩn/Hiện Phần Nội Dung Trang Cá Nhân</label>
@@ -1063,19 +1075,19 @@ export function generateFormFields(entityKey, data) {
       </div>
       <div class="form-group">
         <label>Link Google Scholar</label>
-        <input type="url" name="google_scholar_url" value="${data.google_scholar_url || ''}" placeholder="https://scholar.google.com/...">
+        <input type="url" name="google_scholar_url" value="${escapeHtml(data.google_scholar_url || '')}" placeholder="https://scholar.google.com/...">
       </div>
       <div class="form-group">
         <label>Link ORCID</label>
-        <input type="url" name="orcid_url" value="${data.orcid_url || ''}" placeholder="https://orcid.org/...">
+        <input type="url" name="orcid_url" value="${escapeHtml(data.orcid_url || '')}" placeholder="https://orcid.org/...">
       </div>
       <div class="form-group">
         <label>Link Github</label>
-        <input type="url" name="github_url" value="${data.github_url || ''}" placeholder="https://github.com/...">
+        <input type="url" name="github_url" value="${escapeHtml(data.github_url || '')}" placeholder="https://github.com/...">
       </div>
       <div class="form-group">
         <label>Website cá nhân</label>
-        <input type="url" name="website_ca_nhan" value="${data.website_ca_nhan || ''}" placeholder="https://...">
+        <input type="url" name="website_ca_nhan" value="${escapeHtml(data.website_ca_nhan || '')}" placeholder="https://...">
       </div>
     `;
   } else if (entityKey === 'staffResearch') {

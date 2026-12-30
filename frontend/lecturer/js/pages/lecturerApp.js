@@ -3,6 +3,7 @@
  * Warm Botanical Teal & Cream (60-30-10) Unified UI
  */
 
+import '../../../js/utils/silenceConsole.js';
 import { requireAuth, authFetch, lecturerLogout } from '../../auth.js';
 import { LecturerApiService } from '../services/lecturerApiService.js';
 import { LECTURER_ENTITY_CONFIG, generateFormHtml } from './lecturerEntities.js';

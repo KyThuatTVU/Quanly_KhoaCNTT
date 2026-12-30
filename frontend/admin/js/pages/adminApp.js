@@ -8,6 +8,7 @@
  * Undergraduate, Postgraduate, News, System Settings).
  */
 
+import '../../../js/utils/silenceConsole.js';
 import { AdminAuthService } from '../services/adminAuthService.js';
 import { AdminApiService } from '../services/adminApiService.js';
 import { renderAdminSidebar } from '../components/adminSidebar.js';

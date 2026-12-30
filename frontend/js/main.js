@@ -1,3 +1,4 @@
+import './utils/silenceConsole.js';
 // import './anti-devtools.js';
 import { IdleWatcher } from './utils/idleWatcher.js';
 import { RealtimeClient } from './utils/realtimeClient.js';

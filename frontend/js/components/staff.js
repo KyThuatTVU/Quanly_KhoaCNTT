@@ -92,31 +92,23 @@ class StaffDirectoryComponent extends HTMLElement {
     const paramEmail = urlParams.get('email');
     const paramName  = urlParams.get('name');
 
-    console.log('[Staff] URL params:', { paramId, paramEmail, paramName });
-    console.log('[Staff] Loaded staff list:', this.staffList.map(s => ({ id: s.id, ho_ten: s.ho_ten, email: s.email })));
-
     if (paramId) {
       const targetStaff = this.staffList.find(s => String(s.id) === String(paramId));
-      console.log('[Staff] Found by id:', targetStaff);
       if (targetStaff) {
         await this.showProfile(targetStaff.id);
         return;
       }
     } else if (paramEmail) {
       const targetStaff = this.staffList.find(s => (s.email || '').toLowerCase().trim() === paramEmail.toLowerCase().trim());
-      console.log('[Staff] Found by email:', targetStaff);
       if (targetStaff) {
         await this.showProfile(targetStaff.id);
         return;
       }
-      // Fallback: match by name if email not found
-      console.warn('[Staff] Email không khớp, thử tìm theo tên...');
     } else if (paramName) {
       const decodedName = decodeURIComponent(paramName);
       const targetStaff = this.staffList.find(s =>
         (s.ho_ten || '').toLowerCase().includes(decodedName.toLowerCase())
       );
-      console.log('[Staff] Found by name:', targetStaff);
       if (targetStaff) {
         await this.showProfile(targetStaff.id);
         return;
@@ -228,6 +220,56 @@ class StaffDirectoryComponent extends HTMLElement {
   }
 
   /**
+   * Resolve safe avatar URL without corrupting absolute URLs or triggering broken default paths
+   */
+  resolveAvatarUrl(rawUrl) {
+    if (typeof rawUrl !== 'string') return '';
+    let path = rawUrl.trim();
+    if (!path) return '';
+
+    // Normalize leading ./ or ../
+    while (path.startsWith('../') || path.startsWith('./')) {
+      path = path.startsWith('../') ? path.substring(3) : path.substring(2);
+    }
+
+    // Legacy nonexistent placeholder paths -> render fallback SVG directly (avoids 404 broken image)
+    const lower = path.toLowerCase();
+    if (
+      lower.includes('lecturers/default.jpg') ||
+      lower.includes('default-avatar.webp') ||
+      lower.includes('default-avatar.png')
+    ) {
+      return '';
+    }
+
+    if (/^https?:\/\//i.test(path)) {
+      return sanitizeUrl(path, { fallback: '' });
+    }
+
+    path = path.replace(/^\/+/, '');
+    return sanitizeUrl(`${this.assetPrefix}${path}`, { fallback: '' });
+  }
+
+  /**
+   * Bind JS error handlers on avatar images so fallback SVG always displays reliably (CSP-safe)
+   */
+  bindAvatarFallbacks() {
+    const imgs = this.querySelectorAll('img.staff-avatar-img, img.profile-avatar-img');
+    imgs.forEach((img) => {
+      const showFallback = () => {
+        img.style.display = 'none';
+        if (img.nextElementSibling) {
+          img.nextElementSibling.style.display = 'flex';
+        }
+      };
+      img.addEventListener('error', showFallback, { once: true });
+      if (img.complete && img.naturalWidth === 0) {
+        showFallback();
+      }
+    });
+  }
+
+  /**
    * Renders the directory list grouped by groups
    */
   renderDirectory() {
@@ -237,28 +279,32 @@ class StaffDirectoryComponent extends HTMLElement {
       .sort((a, b) => (a.thu_tu_trong_nhom || 0) - (b.thu_tu_trong_nhom || 0));
 
     const renderCard = (item) => {
-      // Làm sạch đường dẫn trong DB nếu lỡ lưu có '../' ở đầu
-      let rawPath = item.anh_ca_nhan_url || '';
-      if (rawPath.startsWith('../')) {
-        rawPath = rawPath.substring(3);
-      }
-      const imgPath = `${this.assetPrefix}${rawPath}`;
+      const imgPath = this.resolveAvatarUrl(item.anh_ca_nhan_url);
+      const safeImgPath = imgPath ? escapeHtml(imgPath) : '';
 
-      const roleBadge = (item.chuc_vu || 'GIẢNG VIÊN').toUpperCase();
-      const fullName = item.ho_ten;
-      const soNoiBo = item.so_noi_bo || '';
-      const dienThoai = item.so_dien_thoai || '';
-      const email = item.email || '';
-      const researchField = item.linh_vuc_nghien_cuu || '';
+      const roleBadge = escapeHtml((item.chuc_vu || 'GIẢNG VIÊN').toUpperCase());
+      const fullName = escapeHtml(item.ho_ten || '');
+      const soNoiBo = escapeHtml(item.so_noi_bo || '');
+      const dienThoai = escapeHtml(item.so_dien_thoai || '');
+      const rawEmail = (item.email || '').trim();
+      const safeEmail = escapeHtml(rawEmail);
+      const cleanResearch = String(item.linh_vuc_nghien_cuu || '').split('||hide:')[0].trim();
+      const researchField = escapeHtml(cleanResearch);
+      const staffId = Number.parseInt(item.id, 10) || 0;
 
       const avatarHtml = `
         <div class="staff-avatar-col">
           <div class="staff-avatar-circle">
-            <img src="${imgPath}" alt="${fullName}" class="staff-avatar-img" 
-                 onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">
-            <div class="staff-fallback-avatar-wrapper" style="display: none; width: 100%; height: 100%; align-items: center; justify-content: center;">
-              ${this.getFallbackAvatar()}
-            </div>
+            ${safeImgPath ? `
+              <img src="${safeImgPath}" alt="${fullName}" class="staff-avatar-img">
+              <div class="staff-fallback-avatar-wrapper" style="display: none; width: 100%; height: 100%; align-items: center; justify-content: center;">
+                ${this.getFallbackAvatar()}
+              </div>
+            ` : `
+              <div class="staff-fallback-avatar-wrapper" style="display: flex; width: 100%; height: 100%; align-items: center; justify-content: center;">
+                ${this.getFallbackAvatar()}
+              </div>
+            `}
           </div>
         </div>
       `;
@@ -267,7 +313,7 @@ class StaffDirectoryComponent extends HTMLElement {
       const safeExternalUrl = externalUrl ? escapeHtml(externalUrl) : '';
 
       return `
-        <div class="staff-card-3d-wrap" onclick="this.closest('staff-directory-component').openStaffDetail(${item.id})">
+        <div class="staff-card-3d-wrap" onclick="this.closest('staff-directory-component').openStaffDetail(${staffId})">
           <div class="staff-card-3d">
             ${avatarHtml}
             <div class="staff-info-col">
@@ -288,10 +334,10 @@ class StaffDirectoryComponent extends HTMLElement {
                     <span class="staff-meta-val">${dienThoai}</span>
                   </div>
                 ` : ''}
-                ${email ? `
+                ${safeEmail ? `
                   <div class="staff-meta-row">
                     <span class="staff-meta-label">Email:</span>
-                    <a href="mailto:${email}" class="staff-meta-link" onclick="event.stopPropagation()">${email}</a>
+                    <a href="mailto:${safeEmail}" class="staff-meta-link" onclick="event.stopPropagation()">${safeEmail}</a>
                   </div>
                 ` : ''}
                 ${researchField ? `
@@ -329,7 +375,7 @@ class StaffDirectoryComponent extends HTMLElement {
       if (groupStaff.length > 0 || group.id === 1 || group.id === 2 || group.id === 3) {
         groupsHtml += `
           <div class="staff-group-section">
-            <h2 class="staff-group-title">${group.ten_nhom}</h2>
+            <h2 class="staff-group-title">${escapeHtml(group.ten_nhom || '')}</h2>
             <div class="staff-grid">
               ${groupStaff.length > 0 
                 ? groupStaff.map(renderCard).join('') 
@@ -350,6 +396,7 @@ class StaffDirectoryComponent extends HTMLElement {
         ${groupsHtml}
       </div>
     `;
+    this.bindAvatarFallbacks();
   }
 
   /**
@@ -378,14 +425,16 @@ class StaffDirectoryComponent extends HTMLElement {
     const hideConfig = rawResearchField.includes('||hide:') ? rawResearchField.split('||hide:')[1] : '';
     const hiddenSections = hideConfig ? hideConfig.split(',') : [];
 
-    let rawPath = staff.anh_ca_nhan_url || '';
-    if (rawPath.startsWith('../')) {
-      rawPath = rawPath.substring(3);
-    }
-    const imgPath = `${this.assetPrefix}${rawPath}`;
-    const avatarHtml = `
-      <img src="${imgPath}" alt="${staff.ho_ten}" class="profile-avatar-img" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">
+    const imgPath = this.resolveAvatarUrl(staff.anh_ca_nhan_url);
+    const safeImgPath = imgPath ? escapeHtml(imgPath) : '';
+    const safeStaffName = escapeHtml(staff.ho_ten || '');
+    const avatarHtml = safeImgPath ? `
+      <img src="${safeImgPath}" alt="${safeStaffName}" class="profile-avatar-img">
       <div class="staff-fallback-avatar-wrapper" style="display: none; width: 100%; height: 100%; align-items: center; justify-content: center;">
+        ${this.getFallbackAvatar()}
+      </div>
+    ` : `
+      <div class="staff-fallback-avatar-wrapper" style="display: flex; width: 100%; height: 100%; align-items: center; justify-content: center;">
         ${this.getFallbackAvatar()}
       </div>
     `;
@@ -408,11 +457,11 @@ class StaffDirectoryComponent extends HTMLElement {
             <tbody>
               ${this.researchProjects.map(proj => `
                 <tr>
-                  <td style="text-align: center; font-weight: 700; color: #0f6fff;">${proj.stt}</td>
-                  <td style="font-weight: 600; color: #1e293b;">${proj.ten_de_tai}</td>
-                  <td style="text-align: center; font-weight: 500;">${proj.nam_hoan_thanh}</td>
-                  <td><span class="badge-level">${proj.cap_de_tai}</span></td>
-                  <td style="font-weight: 600; color: #0096c7;">${proj.trach_nhiem_tham_gia}</td>
+                  <td style="text-align: center; font-weight: 700; color: #0f6fff;">${escapeHtml(proj.stt)}</td>
+                  <td style="font-weight: 600; color: #1e293b;">${escapeHtml(proj.ten_de_tai)}</td>
+                  <td style="text-align: center; font-weight: 500;">${escapeHtml(proj.nam_hoan_thanh)}</td>
+                  <td><span class="badge-level">${escapeHtml(proj.cap_de_tai)}</span></td>
+                  <td style="font-weight: 600; color: #0096c7;">${escapeHtml(proj.trach_nhiem_tham_gia)}</td>
                 </tr>
               `).join('')}
             </tbody>
@@ -430,12 +479,12 @@ class StaffDirectoryComponent extends HTMLElement {
             <div class="project-item-3d">
               <div class="project-header">
                 <span class="project-icon">📂</span>
-                <h4 class="project-title">${proj.ten_du_an}</h4>
-                <span class="project-year">${proj.nam_thuc_hien}</span>
+                <h4 class="project-title">${escapeHtml(proj.ten_du_an)}</h4>
+                <span class="project-year">${escapeHtml(proj.nam_thuc_hien)}</span>
               </div>
               <div class="project-body">
-                <p><strong>Vai trò:</strong> <span style="color: #0f6fff; font-weight: 700;">${proj.vai_tro}</span></p>
-                <p>${proj.mo_ta}</p>
+                <p><strong>Vai trò:</strong> <span style="color: #0f6fff; font-weight: 700;">${escapeHtml(proj.vai_tro)}</span></p>
+                <p>${escapeHtml(proj.mo_ta)}</p>
               </div>
             </div>
           `).join('')}
@@ -456,11 +505,11 @@ class StaffDirectoryComponent extends HTMLElement {
             <ul class="papers-list">
               ${engPapers.map(paper => `
                 <li>
-                  <span class="paper-stt">${paper.stt}.</span>
-                  <span class="paper-authors">${paper.danh_sach_tac_gia}</span> (${paper.nam_xuat_ban}). 
-                  <strong class="paper-title">"${paper.ten_bai_bao}"</strong>. 
-                  <em class="paper-journal">${paper.ten_tap_chi_hoi_nghi}</em>, ${paper.so_tap_chi_trang}. 
-                  <span class="paper-status">${paper.trang_thai_xuat_ban}</span>
+                  <span class="paper-stt">${escapeHtml(paper.stt)}.</span>
+                  <span class="paper-authors">${escapeHtml(paper.danh_sach_tac_gia)}</span> (${escapeHtml(paper.nam_xuat_ban)}). 
+                  <strong class="paper-title">"${escapeHtml(paper.ten_bai_bao)}"</strong>. 
+                  <em class="paper-journal">${escapeHtml(paper.ten_tap_chi_hoi_nghi)}</em>, ${escapeHtml(paper.so_tap_chi_trang)}. 
+                  <span class="paper-status">${escapeHtml(paper.trang_thai_xuat_ban)}</span>
                 </li>
               `).join('')}
             </ul>
@@ -471,11 +520,11 @@ class StaffDirectoryComponent extends HTMLElement {
             <ul class="papers-list">
               ${viPapers.map(paper => `
                 <li>
-                  <span class="paper-stt">${paper.stt}.</span>
-                  <span class="paper-authors">${paper.danh_sach_tac_gia}</span> (${paper.nam_xuat_ban}). 
-                  <strong class="paper-title">"${paper.ten_bai_bao}"</strong>. 
-                  <em class="paper-journal">${paper.ten_tap_chi_hoi_nghi}</em>, ${paper.so_tap_chi_trang}. 
-                  <span class="paper-status">${paper.trang_thai_xuat_ban}</span>
+                  <span class="paper-stt">${escapeHtml(paper.stt)}.</span>
+                  <span class="paper-authors">${escapeHtml(paper.danh_sach_tac_gia)}</span> (${escapeHtml(paper.nam_xuat_ban)}). 
+                  <strong class="paper-title">"${escapeHtml(paper.ten_bai_bao)}"</strong>. 
+                  <em class="paper-journal">${escapeHtml(paper.ten_tap_chi_hoi_nghi)}</em>, ${escapeHtml(paper.so_tap_chi_trang)}. 
+                  <span class="paper-status">${escapeHtml(paper.trang_thai_xuat_ban)}</span>
                 </li>
               `).join('')}
             </ul>
@@ -494,9 +543,9 @@ class StaffDirectoryComponent extends HTMLElement {
               <div class="book-spine"></div>
               <div class="book-cover">
                 <span class="book-icon">📘</span>
-                <h4 class="book-title">${book.ten_sach_giao_trinh}</h4>
-                <p class="book-publisher">${book.nha_xuat_ban} (${book.nam_xuat_ban})</p>
-                <div class="book-badge">${book.vai_tro}</div>
+                <h4 class="book-title">${escapeHtml(book.ten_sach_giao_trinh)}</h4>
+                <p class="book-publisher">${escapeHtml(book.nha_xuat_ban)} (${escapeHtml(book.nam_xuat_ban)})</p>
+                <div class="book-badge">${escapeHtml(book.vai_tro)}</div>
               </div>
             </div>
           `).join('')}
@@ -524,16 +573,22 @@ class StaffDirectoryComponent extends HTMLElement {
             <div class="supervision-card-3d">
               <div class="supervision-icon-box">${typeIcons[item.loai_hoc_vien] || '👨‍🎓'}</div>
               <div class="supervision-content">
-                <div class="supervision-label">${typeLabels[item.loai_hoc_vien]}</div>
-                <h4 class="supervision-student"><strong>Học viên:</strong> ${item.ten_hoc_vien}</h4>
-                <p class="supervision-topic"><strong>Đề tài:</strong> "${item.ten_de_tai_huong_dan}"</p>
-                <div class="supervision-year">Năm bảo vệ: ${item.nam_bao_ve || 'Đang thực hiện'}</div>
+                <div class="supervision-label">${escapeHtml(typeLabels[item.loai_hoc_vien] || '')}</div>
+                <h4 class="supervision-student"><strong>Học viên:</strong> ${escapeHtml(item.ten_hoc_vien)}</h4>
+                <p class="supervision-topic"><strong>Đề tài:</strong> "${escapeHtml(item.ten_de_tai_huong_dan)}"</p>
+                <div class="supervision-year">Năm bảo vệ: ${escapeHtml(item.nam_bao_ve || 'Đang thực hiện')}</div>
               </div>
             </div>
           `).join('')}
         </div>
       `;
     }
+
+    const safeProfileEmail = escapeHtml(pData.email || staff.email || '');
+    const safeScholarUrl = pData.google_scholar_url && pData.google_scholar_url !== '#' ? escapeHtml(sanitizeUrl(pData.google_scholar_url, { fallback: '' })) : '';
+    const safeOrcidUrl   = pData.orcid_url && pData.orcid_url !== '#' ? escapeHtml(sanitizeUrl(pData.orcid_url, { fallback: '' })) : '';
+    const safeGithubUrl  = pData.github_url && pData.github_url !== '#' ? escapeHtml(sanitizeUrl(pData.github_url, { fallback: '' })) : '';
+    const safeWebUrl     = pData.website_ca_nhan && pData.website_ca_nhan !== '#' ? escapeHtml(sanitizeUrl(pData.website_ca_nhan, { fallback: '' })) : '';
 
     this.innerHTML = `
       <div class="profile-layout-container">
@@ -550,21 +605,21 @@ class StaffDirectoryComponent extends HTMLElement {
               <div class="profile-avatar-wrapper">
                 ${avatarHtml}
               </div>
-              <h2 class="profile-name">${staff.ho_ten}</h2>
-              <p class="profile-title">${staff.hoc_vi}, ${pData.ngach_vien_chuc}</p>
-              <p class="profile-faculty-desc">${staff.chuc_vu} ${pData.don_vi_cong_tac || staff.don_vi_cong_tac || 'Khoa Công nghệ thông tin'}</p>
+              <h2 class="profile-name">${safeStaffName}</h2>
+              <p class="profile-title">${escapeHtml(staff.hoc_vi || '')}, ${escapeHtml(pData.ngach_vien_chuc || '')}</p>
+              <p class="profile-faculty-desc">${escapeHtml(staff.chuc_vu || '')} ${escapeHtml(pData.don_vi_cong_tac || staff.don_vi_cong_tac || 'Khoa Công nghệ thông tin')}</p>
               
               <!-- Contact social row -->
               <div class="profile-social-row">
-                ${staff.an_hien_email !== 0 ? `
-                  <a href="mailto:${pData.email || staff.email}" class="social-icon-btn" title="Gửi Email">
+                ${staff.an_hien_email !== 0 && safeProfileEmail ? `
+                  <a href="mailto:${safeProfileEmail}" class="social-icon-btn" title="Gửi Email">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                   </a>
                 ` : ''}
                 <a href="tel:02943855246" class="social-icon-btn" title="Điện thoại">
                   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
                 </a>
-                <a href="https://facebook.com" target="_blank" class="social-icon-btn" title="Facebook">
+                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-icon-btn" title="Facebook">
                   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
                 </a>
               </div>
@@ -576,58 +631,58 @@ class StaffDirectoryComponent extends HTMLElement {
             <div class="personal-info-card-3d">
               <h3 class="personal-info-heading">📝 Thông tin cá nhân</h3>
               <ul class="personal-info-list">
-                ${staff.an_hien_email !== 0 && (pData.email || staff.email) ? `
+                ${staff.an_hien_email !== 0 && safeProfileEmail ? `
                   <li>
                     <span class="info-label">📧 Email:</span>
-                    <span class="info-val"><a href="mailto:${pData.email || staff.email}">${pData.email || staff.email}</a></span>
+                    <span class="info-val"><a href="mailto:${safeProfileEmail}">${safeProfileEmail}</a></span>
                   </li>
                 ` : ''}
                 ${pData.ngach_vien_chuc ? `
                   <li>
                     <span class="info-label">🏛️ Ngạch viên chức:</span>
-                    <span class="info-val">${pData.ngach_vien_chuc}</span>
+                    <span class="info-val">${escapeHtml(pData.ngach_vien_chuc)}</span>
                   </li>
                 ` : ''}
                 ${pData.hoc_vi ? `
                   <li>
                     <span class="info-label">🎓 Trình độ chuyên môn:</span>
-                    <span class="info-val">${pData.hoc_vi}</span>
+                    <span class="info-val">${escapeHtml(pData.hoc_vi)}</span>
                   </li>
                 ` : ''}
                 ${pData.hoc_ham && pData.hoc_ham !== 'Chưa phong' && pData.hoc_ham !== 'Chưa cập nhật' ? `
                   <li>
                     <span class="info-label">🎖️ Học hàm:</span>
-                    <span class="info-val">${pData.hoc_ham}</span>
+                    <span class="info-val">${escapeHtml(pData.hoc_ham)}</span>
                   </li>
                 ` : ''}
                 ${(pData.don_vi_cong_tac || staff.don_vi_cong_tac) ? `
                   <li>
                     <span class="info-label">🏢 Đơn vị công tác:</span>
-                    <span class="info-val">${pData.don_vi_cong_tac || staff.don_vi_cong_tac}</span>
+                    <span class="info-val">${escapeHtml(pData.don_vi_cong_tac || staff.don_vi_cong_tac)}</span>
                   </li>
                 ` : ''}
                 ${cleanResearchField && cleanResearchField !== 'Chưa cập nhật' ? `
                   <li>
                     <span class="info-label">🔬 Lĩnh vực nghiên cứu:</span>
-                    <span class="info-val">${cleanResearchField}</span>
+                    <span class="info-val">${escapeHtml(cleanResearchField)}</span>
                   </li>
                 ` : ''}
-                ${pData.google_scholar_url && pData.google_scholar_url !== '#' ? `
+                ${safeScholarUrl ? `
                   <li>
                     <span class="info-label">📊 Google Scholar:</span>
-                    <span class="info-val"><a href="${pData.google_scholar_url}" target="_blank">Xem Link</a></span>
+                    <span class="info-val"><a href="${safeScholarUrl}" target="_blank" rel="noopener noreferrer">Xem Link</a></span>
                   </li>
                 ` : ''}
-                ${pData.orcid_url && pData.orcid_url !== '#' ? `
+                ${safeOrcidUrl ? `
                   <li>
                     <span class="info-label">🆔 ORCID ID:</span>
-                    <span class="info-val"><a href="${pData.orcid_url}" target="_blank">Xem Link</a></span>
+                    <span class="info-val"><a href="${safeOrcidUrl}" target="_blank" rel="noopener noreferrer">Xem Link</a></span>
                   </li>
                 ` : ''}
-                ${pData.github_url && pData.github_url !== '#' ? `
+                ${safeGithubUrl ? `
                   <li>
                     <span class="info-label">💻 Github:</span>
-                    <span class="info-val"><a href="${pData.github_url}" target="_blank">Xem Link</a></span>
+                    <span class="info-val"><a href="${safeGithubUrl}" target="_blank" rel="noopener noreferrer">Xem Link</a></span>
                   </li>
                 ` : ''}
                 ${this.getExternalDetailUrl(staff) ? `
@@ -636,10 +691,10 @@ class StaffDirectoryComponent extends HTMLElement {
                     <span class="info-val"><a href="${escapeHtml(this.getExternalDetailUrl(staff))}" target="_blank" rel="noopener noreferrer">Xem hồ sơ trên TMS TVU</a></span>
                   </li>
                 ` : ''}
-                ${pData.website_ca_nhan && pData.website_ca_nhan !== '#' ? `
+                ${safeWebUrl ? `
                   <li>
                     <span class="info-label">🌐 Website cá nhân:</span>
-                    <span class="info-val"><a href="${pData.website_ca_nhan}" target="_blank">Xem Link</a></span>
+                    <span class="info-val"><a href="${safeWebUrl}" target="_blank" rel="noopener noreferrer">Xem Link</a></span>
                   </li>
                 ` : ''}
               </ul>
@@ -693,6 +748,7 @@ class StaffDirectoryComponent extends HTMLElement {
         </div>
       </div>
     `;
+    this.bindAvatarFallbacks();
   }
 }
 

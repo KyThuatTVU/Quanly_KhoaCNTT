@@ -1,3 +1,4 @@
+import '../../js/utils/silenceConsole.js';
 import { saveToken, authFetch, getRedirectUrl } from '../auth.js';
 
 const API_BASE = `${window.location.port === '5500' ? 'http://localhost:5000' : ''}`;
