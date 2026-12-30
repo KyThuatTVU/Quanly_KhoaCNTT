@@ -39,13 +39,17 @@ export const LecturerAuthController = {
       // Lưu JWT vào HttpOnly cookie
       res.cookie('lecturer_token', result.token, COOKIE_OPTIONS);
 
-      res.json({
+      const responseBody = {
         success: true,
         message: 'Đăng nhập thành công.',
-        token: result.token,          // Trả về để frontend lưu sessionStorage (fallback cross-port)
         mustChangePassword: result.mustChangePassword,
         user: result.user
-      });
+      };
+      // Chỉ trả token trong JSON ở môi trường dev cross-port (5500 -> 5000); production chỉ dùng HttpOnly cookie
+      if (!IS_PROD) {
+        responseBody.token = result.token;
+      }
+      res.json(responseBody);
     } catch (err) {
       res.status(401).json({
         success: false,
@@ -126,11 +130,14 @@ export const LecturerAuthController = {
       const newToken = LecturerAuthService.signToken(account, false);
 
       res.cookie('lecturer_token', newToken, COOKIE_OPTIONS);
-      res.json({
+      const changeResp = {
         success: true,
-        token: newToken,
         message: 'Đổi mật khẩu thành công! Phiên làm việc đã được gia hạn.'
-      });
+      };
+      if (!IS_PROD) {
+        changeResp.token = newToken;
+      }
+      res.json(changeResp);
     } catch (err) {
       res.status(400).json({ success: false, message: err.message });
     }

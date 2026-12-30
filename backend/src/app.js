@@ -129,14 +129,26 @@ const publicApiLimiter = rateLimit({
 
 // ── Routes ────────────────────────────────────────────────────────────────────
 
+// Khóa tạm cổng Giảng viên (mặc định tắt trừ khi đặt ENABLE_LECTURER_PORTAL=true trong .env)
+function requireLecturerPortalEnabled(_req, res, next) {
+  if (!config.app.lecturerPortalEnabled) {
+    return res.status(403).json({
+      success: false,
+      message: 'Cổng đăng nhập Giảng viên hiện đang tạm khóa.',
+      code: 'LECTURER_PORTAL_DISABLED'
+    });
+  }
+  return next();
+}
+
 // Auth routes (áp dụng authApiLimiter + CSRF Origin Guard cho các endpoint thay đổi trạng thái)
 app.use('/auth',                    authApiLimiter);
 app.use('/api/auth',                authApiLimiter, csrfOriginGuard);
 app.use('/',                        adminAuthRoutes);
-app.use('/api/auth/lecturer',       lecturerAuthRoutes);
+app.use('/api/auth/lecturer',       requireLecturerPortalEnabled, lecturerAuthRoutes);
 
-// Lecturer profile routes (cần đăng nhập GV + CSRF Origin Guard + chặn Stored XSS)
-app.use('/api/lecturer',            csrfOriginGuard, lecturerXssGuard, lecturerRoutes);
+// Lecturer profile routes (tạm khóa mặc định; khi mở sẽ qua CSRF + XSS Guard + requireLecturer)
+app.use('/api/lecturer',            requireLecturerPortalEnabled, csrfOriginGuard, lecturerXssGuard, lecturerRoutes);
 
 // Public read routes (không cần login, bảo vệ bởi cache phân tầng TTL và publicApiLimiter)
 app.use('/api/v1/public',           publicApiLimiter, publicRoutes);

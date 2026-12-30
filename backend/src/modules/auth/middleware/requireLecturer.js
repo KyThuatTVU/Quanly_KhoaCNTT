@@ -91,6 +91,20 @@ export async function requireLecturer(req, res, next) {
       }
     }
 
+    // Enforce mandatory password change before allowing profile/entity API access
+    const isPasswordChangeAllowedRoute =
+      req.originalUrl.startsWith('/api/auth/lecturer/change-password') ||
+      req.originalUrl.startsWith('/api/auth/lecturer/logout') ||
+      req.originalUrl.startsWith('/api/auth/lecturer/me');
+
+    if (Number(account.phai_doi_mat_khau) === 1 && !isPasswordChangeAllowedRoute) {
+      return res.status(403).json({
+        success: false,
+        message: 'Bạn phải đổi mật khẩu lần đầu trước khi sử dụng hệ thống.',
+        code: 'MUST_CHANGE_PASSWORD'
+      });
+    }
+
     req.lecturerUser = decoded;
     return next();
   } catch (err) {

@@ -13,15 +13,7 @@ import { requireAdmin }        from '../middleware/requireAdmin.js';
 
 const router = Router();
 
-// ── Admin Frontend Redirects ──────────────────────────────────────────────────
-// Cho phép người dùng gõ /admin-login hoặc /admin trên cổng Backend vẫn tự động chuyển về Frontend
-router.get('/admin-login', (req, res) => {
-  res.redirect(getFrontendUrl(req, '/admin-login'));
-});
-
-router.get(['/admin', '/admin/'], (req, res) => {
-  res.redirect(getFrontendUrl(req, '/admin/'));
-});
+// Đã gỡ bỏ redirect công khai /admin và /admin-login để ẩn đường dẫn quản trị
 
 // ── Google OAuth Flow ──────────────────────────────────────────────────────────
 // GET /auth/google → Redirect đến Google
@@ -34,13 +26,12 @@ router.get('/auth/google/callback', (req, res, next) => {
   }, (err, user, info) => {
     if (err) {
       console.error('❌ [GoogleAuth Error]:', err);
-      const msg = encodeURIComponent(err.message || 'Lỗi xác thực Google');
-      return res.redirect(`/auth/google/failed?message=${msg}`);
+      return res.redirect('/auth/google/failed?code=auth_failed');
     }
     if (!user) {
       console.warn('⚠️ [GoogleAuth Failed]:', info?.message);
-      const msg = encodeURIComponent(info?.message || 'Tài khoản Google này không có quyền truy cập hệ thống quản trị.');
-      return res.redirect(`/auth/google/failed?message=${msg}`);
+      const isBlocked = String(info?.message || '').toLowerCase().includes('bị khóa');
+      return res.redirect(`/auth/google/failed?code=${isBlocked ? 'account_blocked' : 'unauthorized'}`);
     }
     req.logIn(user, (loginErr) => {
       if (loginErr) {

@@ -21,10 +21,10 @@ export function getGoogleCallbackUrl(req) {
 
 export function getFrontendUrl(req, path) {
   if (isLocalRequest(req)) {
-    if (path === '/admin-login') {
+    if (path === config.frontend.adminLoginPath || path === '/admin-login') {
       return config.frontend.adminLogin;
     }
-    if (path === '/admin/' || path === '/admin') {
+    if (path === config.frontend.adminDashboardPath || path === '/admin/' || path === '/admin') {
       return config.frontend.adminDashboard;
     }
     return `http://localhost:5500${path}`;
@@ -52,8 +52,8 @@ export const AdminAuthController = {
    * Google OAuth callback — tái tạo session ID mới chống Session Fixation
    */
   async googleCallback(req, res) {
-    const adminLoginUrl = getFrontendUrl(req, '/admin-login');
-    const dashboardUrl = getFrontendUrl(req, '/admin/');
+    const adminLoginUrl = getFrontendUrl(req, config.frontend.adminLoginPath);
+    const dashboardUrl = getFrontendUrl(req, config.frontend.adminDashboardPath);
 
     try {
       const admin = req.user;
@@ -145,11 +145,13 @@ export const AdminAuthController = {
   },
 
   /**
-   * Xử lý lỗi khi Google OAuth thất bại (account không có quyền)
+   * Xử lý lỗi khi Google OAuth thất bại (chỉ dùng mã lỗi cố định, không phản chiếu query tự do)
    */
   handleAuthError(req, res) {
-    const message = req.query.message || 'Tài khoản Google này không có quyền truy cập hệ thống quản trị.';
-    const adminLoginUrl = getFrontendUrl(req, '/admin-login');
-    res.redirect(`${adminLoginUrl}?error=${encodeURIComponent(message)}`);
+    const allowedCodes = new Set(['auth_failed', 'unauthorized', 'session_error', 'account_blocked']);
+    const rawCode = String(req.query.code || '').trim();
+    const code = allowedCodes.has(rawCode) ? rawCode : 'unauthorized';
+    const adminLoginUrl = getFrontendUrl(req, config.frontend.adminLoginPath);
+    res.redirect(`${adminLoginUrl}?error=${code}`);
   }
 };

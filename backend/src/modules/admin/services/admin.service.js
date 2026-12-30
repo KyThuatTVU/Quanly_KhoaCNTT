@@ -67,6 +67,18 @@ export const AdminService = {
       }
     }
 
+    // Validation for lecturerAccounts password strength on CREATE (never allow empty or email-as-password)
+    if (entityKey === 'lecturerAccounts') {
+      const pw = String(rawPayload?.mat_khau || '').trim();
+      const accEmail = String(rawPayload?.email || rawPayload?.sub_title || '').trim().toLowerCase();
+      if (pw.length < 8) {
+        throw new BadRequestError('Mật khẩu tài khoản giảng viên phải có ít nhất 8 ký tự.');
+      }
+      if (accEmail && pw.toLowerCase() === accEmail) {
+        throw new BadRequestError('Mật khẩu tài khoản giảng viên không được trùng với địa chỉ email.');
+      }
+    }
+
     if (entityKey === 'staff') {
       mappedData.nhom_id = await resolveValidStaffGroupId(rawPayload?.nhom_id);
     }
@@ -88,6 +100,18 @@ export const AdminService = {
     const validId = AdminValidator.validateId(id);
     const tableName = AdminModel.getTableName(entityKey);
     const mappedData = mapUpdatePayload(entityKey, rawPayload);
+
+    // Validation for lecturerAccounts password strength on UPDATE (only when a new password is provided)
+    if (entityKey === 'lecturerAccounts' && rawPayload?.mat_khau) {
+      const pw = String(rawPayload.mat_khau).trim();
+      const accEmail = String(rawPayload?.email || rawPayload?.sub_title || '').trim().toLowerCase();
+      if (pw.length < 8) {
+        throw new BadRequestError('Mật khẩu mới phải có ít nhất 8 ký tự.');
+      }
+      if (accEmail && pw.toLowerCase() === accEmail) {
+        throw new BadRequestError('Mật khẩu mới không được trùng với địa chỉ email.');
+      }
+    }
 
     if (entityKey === 'staff') {
       if (rawPayload?.nhom_id === undefined || rawPayload?.nhom_id === null || rawPayload?.nhom_id === '') {

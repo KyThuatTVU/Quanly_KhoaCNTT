@@ -332,7 +332,7 @@ export async function renderEntityPanel(container, entityKey) {
       <!-- Page Header Row (Position #1: Title left, Primary CTA far right) -->
       <div class="page-header-row">
         <div class="section-title-group">
-          <h2 class="page-title-main">${this.getNavLabel(entityKey)}</h2>
+          <h2 class="page-title-main">${escapeHtml(this.getNavLabel(entityKey))}</h2>
           <p class="page-subtitle-muted">Quản lý và cập nhật dữ liệu hiển thị trực tiếp trên website Khoa CNTT TVU.</p>
         </div>
         <div class="page-header-actions">

@@ -170,7 +170,9 @@ export function publicCacheMiddleware(ttlOrResolver = 60) {
       ? Number(ttlOrResolver(req)) || 60
       : ttlOrResolver;
 
-    const cacheKey = req.originalUrl || req.url;
+    // Chuẩn hóa cacheKey bỏ qua query string tự do để chống tấn công Cache-Busting DoS
+    const rawPath = `${req.baseUrl || ''}${req.path || ''}`;
+    const cacheKey = rawPath || String(req.originalUrl || req.url || '').split('?')[0];
     const cachedData = memoryCache.get(cacheKey);
 
     if (cachedData !== null) {

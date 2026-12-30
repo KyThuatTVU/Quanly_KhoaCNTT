@@ -64,11 +64,11 @@ export const AdminAuthService = {
     localStorage.removeItem(STORAGE_KEY);
     fetch(`${API_BASE}/api/auth/admin/logout`, { method: 'POST', credentials: 'include' })
       .then(() => {
-        const dest = window.location.port === '5500' ? '../admin-login.html' : '/admin-login';
+        const dest = window.location.port === '5500' ? '../admin-login.html' : '/sit-login-9x7k';
         window.location.href = dest;
       })
       .catch(() => {
-        const dest = window.location.port === '5500' ? '../admin-login.html' : '/admin-login';
+        const dest = window.location.port === '5500' ? '../admin-login.html' : '/sit-login-9x7k';
         window.location.href = dest;
       });
   }

@@ -10,6 +10,21 @@
 import logger from '../../logs/winston.js';
 
 const sseClients = new Set();
+const sseClientsByIp = new Map();
+const MAX_TOTAL_SSE_CLIENTS = 500;
+const MAX_SSE_CLIENTS_PER_IP = 5;
+
+function removeSseClient(res, clientIp) {
+  if (!sseClients.has(res)) return;
+  sseClients.delete(res);
+  if (clientIp && sseClientsByIp.has(clientIp)) {
+    const ipSet = sseClientsByIp.get(clientIp);
+    ipSet.delete(res);
+    if (ipSet.size === 0) {
+      sseClientsByIp.delete(clientIp);
+    }
+  }
+}
 
 // Send periodic heartbeat every 25 seconds to keep HTTP connections alive through Nginx/Proxies
 setInterval(() => {
@@ -19,7 +34,7 @@ setInterval(() => {
     try {
       res.write(heartbeatMessage);
     } catch (err) {
-      sseClients.delete(res);
+      removeSseClient(res, res._sseClientIp);
     }
   });
 }, 25000);
@@ -29,6 +44,16 @@ export const sseBroadcaster = {
    * HTTP Stream Handler for GET /api/v1/public/events
    */
   subscribeClient(req, res) {
+    const clientIp = req.ip || req.socket?.remoteAddress || 'unknown';
+    const ipSet = sseClientsByIp.get(clientIp);
+
+    if (sseClients.size >= MAX_TOTAL_SSE_CLIENTS || (ipSet && ipSet.size >= MAX_SSE_CLIENTS_PER_IP)) {
+      return res.status(429).json({
+        success: false,
+        error: 'Quá nhiều kết nối thời gian thực đồng thời. Vui lòng thử lại sau.'
+      });
+    }
+
     // Disable HTTP request timeout for persistent SSE streams
     req.setTimeout(0);
     res.setTimeout(0);
@@ -45,12 +70,17 @@ export const sseBroadcaster = {
     const handshakeData = `data: ${JSON.stringify({ type: 'CONNECTED', timestamp: Date.now() })}\n\n`;
     res.write(handshakeData);
 
-    // Add connection to active clients set
+    // Track active connection globally and per IP
+    res._sseClientIp = clientIp;
     sseClients.add(res);
+    if (!sseClientsByIp.has(clientIp)) {
+      sseClientsByIp.set(clientIp, new Set());
+    }
+    sseClientsByIp.get(clientIp).add(res);
 
     // Clean up when client disconnects or closes tab
     const cleanup = () => {
-      sseClients.delete(res);
+      removeSseClient(res, clientIp);
       try {
         res.end();
       } catch (e) {
@@ -86,7 +116,7 @@ export const sseBroadcaster = {
       try {
         res.write(sseMessage);
       } catch (err) {
-        sseClients.delete(res);
+        removeSseClient(res, res._sseClientIp);
       }
     });
   },

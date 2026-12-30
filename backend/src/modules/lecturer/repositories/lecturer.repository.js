@@ -35,13 +35,26 @@ export const LecturerRepository = {
    * Admin sẽ dùng API riêng để cập nhật đầy đủ hơn
    */
   async updateProfile(nhanVienId, data) {
-    // Chỉ cho phép cập nhật các field an toàn
+    const SAFE_UPLOAD_PATH_RE = /^assets\/images\/uploads\/[a-zA-Z0-9._-]+$/;
+    const sanitizeHttpUrl = (val) => {
+      if (val === undefined) return undefined;
+      const str = String(val || '').trim();
+      if (!str || str === '#') return null;
+      return /^https?:\/\/[^\s"'<>]+$/i.test(str) ? str : null;
+    };
+
+    // Chỉ cho phép cập nhật các field an toàn; anh_ca_nhan_url chỉ chấp nhận đường dẫn upload hợp lệ
+    const safeAvatarUrl =
+      data.anh_ca_nhan_url !== undefined && SAFE_UPLOAD_PATH_RE.test(String(data.anh_ca_nhan_url).trim())
+        ? String(data.anh_ca_nhan_url).trim()
+        : undefined;
+
     const allowedFields = {
       hoc_vi:              data.hoc_vi,
       hoc_ham:             data.hoc_ham,
       ngach_vien_chuc:     data.ngach_vien_chuc,
       don_vi_cong_tac:     data.don_vi_cong_tac,
-      anh_ca_nhan_url:     data.anh_ca_nhan_url,
+      anh_ca_nhan_url:     safeAvatarUrl,
       aria_label_anh:      data.aria_label_anh,
       so_noi_bo:           data.so_noi_bo,
       so_dien_thoai:       data.so_dien_thoai,
@@ -65,10 +78,10 @@ export const LecturerRepository = {
     // Cập nhật trang_ca_nhan nếu có
     const profileFields = {
       linh_vuc_nghien_cuu: data.linh_vuc_nghien_cuu,
-      google_scholar_url:  data.google_scholar_url,
-      orcid_url:           data.orcid_url,
-      github_url:          data.github_url,
-      website_ca_nhan:     data.website_ca_nhan
+      google_scholar_url:  sanitizeHttpUrl(data.google_scholar_url),
+      orcid_url:           sanitizeHttpUrl(data.orcid_url),
+      github_url:          sanitizeHttpUrl(data.github_url),
+      website_ca_nhan:     sanitizeHttpUrl(data.website_ca_nhan)
     };
 
     const profileUpdates = Object.fromEntries(

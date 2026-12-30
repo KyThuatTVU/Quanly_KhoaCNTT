@@ -13,13 +13,15 @@ export const AdminAuthService = {
    * Nếu không → throw error
    */
   async handleGoogleCallback(profile) {
-    const googleId = profile.id;
-    const email    = profile.emails?.[0]?.value;
-    const hoTen    = profile.displayName;
+    const googleId  = profile.id;
+    const emailObj  = profile.emails?.[0];
+    const email     = emailObj?.value;
+    const isVerified = emailObj?.verified !== false && profile._json?.email_verified !== false;
+    const hoTen     = profile.displayName;
     const avatarUrl = profile.photos?.[0]?.value;
 
-    if (!email) {
-      throw new Error('Không lấy được email từ tài khoản Google.');
+    if (!email || !isVerified) {
+      throw new Error('Email Google chưa được xác minh hoặc không hợp lệ.');
     }
 
     // Tìm admin theo Google ID trước

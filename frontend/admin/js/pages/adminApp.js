@@ -102,10 +102,10 @@ class AdminApp {
     this.updateHeaderProfile(user);
     this.showToast(`Chào mừng ${user.ho_ten}! Đăng nhập thành công.`, 'success');
     
-    // Restore navigation key from URL query parameters if present
+    // Restore navigation key from URL query parameters if present (strictly whitelisted)
     const params = new URLSearchParams(window.location.search);
     const navParam = params.get('nav') || 'dashboard';
-    this.currentNav = navParam;
+    this.currentNav = this.sanitizeNavKey(navParam);
 
     await this.navigate(this.currentNav);
     this.restoreUrlStateAndScroll();
@@ -120,14 +120,14 @@ class AdminApp {
       const params = new URLSearchParams(window.location.search);
       const navParam = params.get('nav');
       if (navParam) {
-        this.currentNav = navParam;
+        this.currentNav = this.sanitizeNavKey(navParam);
       }
       
       renderAdminSidebar(this.currentNav);
       await this.navigate(this.currentNav);
       this.restoreUrlStateAndScroll();
     } else {
-      const dest = window.location.port === '5500' ? '../admin-login.html' : '/admin-login';
+      const dest = window.location.port === '5500' ? '../admin-login.html' : '/sit-login-9x7k';
       window.location.href = dest;
     }
   }
@@ -533,6 +533,7 @@ class AdminApp {
   }
 
   async navigate(navKey) {
+    navKey = this.sanitizeNavKey(navKey);
     this.currentNav = navKey;
     renderAdminSidebar(navKey);
     this.syncBottomNavActive(navKey);
@@ -562,8 +563,8 @@ class AdminApp {
     }
   }
 
-  getNavLabel(navKey) {
-    const labels = {
+  getNavLabelsMap() {
+    return {
       dashboard: 'Dashboard Tổng quan',
       staff: 'Cán bộ - Giảng viên',
       deans: 'Ban Lãnh đạo Khoa',
@@ -616,7 +617,19 @@ class AdminApp {
       apiMonitor: 'Trạng thái Hệ thống',
       userGuide: 'Hướng dẫn sử dụng'
     };
-    return labels[navKey] || navKey;
+  }
+
+  sanitizeNavKey(navKey) {
+    const labels = this.getNavLabelsMap();
+    if (typeof navKey === 'string' && Object.prototype.hasOwnProperty.call(labels, navKey)) {
+      return navKey;
+    }
+    return 'dashboard';
+  }
+
+  getNavLabel(navKey) {
+    const labels = this.getNavLabelsMap();
+    return Object.prototype.hasOwnProperty.call(labels, navKey) ? labels[navKey] : 'Quản trị hệ thống';
   }
 
   getFallbackTitle(entityKey, item) {

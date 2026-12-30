@@ -415,9 +415,9 @@ export function mapCreatePayload(entityKey, payload) {
     case 'lecturerAccounts':
       data.nhan_vien_id = safeInt(payload.nhan_vien_id) || null;
       data.email        = payload.email || sub;
-      const plainPw     = payload.mat_khau || data.email;
-      if (plainPw) {
-        data.mat_khau_hash = bcrypt.hashSync(plainPw, 12);
+      // Bảo mật: TUYỆT ĐỐI không dùng email làm mật khẩu mặc định
+      if (payload.mat_khau && String(payload.mat_khau).trim() !== '') {
+        data.mat_khau_hash = bcrypt.hashSync(String(payload.mat_khau), 12);
       }
       data.nguoi_tao_admin_id = safeInt(payload.nguoi_tao_admin_id, 1);
       data.quyen_han    = payload.quyen_han || 'STAFF_EDITOR';

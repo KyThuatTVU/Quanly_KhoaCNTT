@@ -1,15 +1,16 @@
-// Kiểm tra lỗi từ URL query param
+// Kiểm tra lỗi từ URL query param (chỉ chấp nhận mã lỗi nằm trong whitelist chống Content Spoofing)
 const params = new URLSearchParams(window.location.search);
 const error  = params.get('error');
 if (error) {
   const box = document.getElementById('errorBox');
   box.style.display = 'block';
   const messages = {
-    'auth_failed':    'Xác thực thất bại. Tài khoản Google này không có quyền truy cập hệ thống quản trị.',
-    'session_error':  'Lỗi tạo phiên làm việc. Vui lòng thử lại.',
-    'account_blocked': 'Tài khoản quản trị của bạn đã bị khóa.',
+    'auth_failed':     'Xác thực thất bại. Tài khoản Google này không có quyền truy cập hệ thống quản trị.',
+    'unauthorized':    'Tài khoản Google này không có quyền truy cập hệ thống quản trị.',
+    'session_error':   'Lỗi tạo phiên làm việc. Vui lòng thử lại.',
+    'account_blocked': 'Tài khoản quản trị của bạn đã bị khóa.'
   };
-  box.textContent = messages[error] || decodeURIComponent(error);
+  box.textContent = messages[error] || 'Đăng nhập không thành công. Vui lòng thử lại.';
 }
 
 // Thiết lập đường dẫn động cho nút Google Login giữa Local và VPS
@@ -32,7 +33,7 @@ if (btnLecturerLogin && window.location.port === '5500') {
     if (res.ok) {
       const data = await res.json();
       if (data.isLoggedIn) {
-        const dest = window.location.port === '5500' ? 'admin/index.html' : '/admin/';
+        const dest = window.location.port === '5500' ? 'admin/index.html' : '/sit-portal-9x7k/';
         window.location.href = dest;
       }
     }

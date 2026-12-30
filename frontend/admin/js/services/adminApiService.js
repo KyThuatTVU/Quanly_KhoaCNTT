@@ -12,7 +12,7 @@ const BASE_URL = `${window.location.port === '5500' ? 'http://localhost:5000' : 
 
 /** Cache store: { entityKey -> { data, expireAt } } */
 function redirectToAdminLogin() {
-  const dest = window.location.port === '5500' ? '../admin-login.html' : '/admin-login';
+  const dest = window.location.port === '5500' ? '../admin-login.html' : '/sit-login-9x7k';
   window.location.href = dest;
 }
 
