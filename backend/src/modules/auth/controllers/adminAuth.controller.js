@@ -145,13 +145,29 @@ export const AdminAuthController = {
   },
 
   /**
-   * Xử lý lỗi khi Google OAuth thất bại (chỉ dùng mã lỗi cố định, không phản chiếu query tự do)
+   * Xử lý lỗi khi Google OAuth thất bại — trả trang 403 trực tiếp, KHÔNG redirect để tránh lộ đường dẫn Admin bí mật
    */
   handleAuthError(req, res) {
-    const allowedCodes = new Set(['auth_failed', 'unauthorized', 'session_error', 'account_blocked']);
+    const messages = {
+      auth_failed:     'Xác thực thất bại. Vui lòng thử lại.',
+      unauthorized:    'Tài khoản Google này không có quyền truy cập hệ thống quản trị.',
+      session_error:   'Lỗi tạo phiên làm việc. Vui lòng thử lại.',
+      account_blocked: 'Tài khoản quản trị của bạn đã bị khóa.'
+    };
     const rawCode = String(req.query.code || '').trim();
-    const code = allowedCodes.has(rawCode) ? rawCode : 'unauthorized';
-    const adminLoginUrl = getFrontendUrl(req, config.frontend.adminLoginPath);
-    res.redirect(`${adminLoginUrl}?error=${code}`);
+    const msg = messages[rawCode] || messages.unauthorized;
+
+    res.status(403).setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.send(`<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Truy cập bị từ chối</title></head>
+<body style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f8fafc;color:#0f172a;">
+  <div style="max-width:420px;padding:32px;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.08);text-align:center;">
+    <h2 style="margin:0 0 12px;color:#b91c1c;">Truy cập bị từ chối</h2>
+    <p style="margin:0 0 20px;color:#475569;line-height:1.6;">${msg}</p>
+    <a href="/" style="display:inline-block;padding:10px 20px;background:#0b63ce;color:#fff;text-decoration:none;border-radius:8px;font-weight:600;">Quay về trang chủ</a>
+  </div>
+</body>
+</html>`);
   }
 };
