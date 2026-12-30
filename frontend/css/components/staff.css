@@ -95,6 +95,7 @@
 
 .staff-card-3d-wrap {
   display: flex;
+  min-width: 0;
   height: 100%;
   cursor: pointer;
   transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -261,6 +262,8 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   line-height: 1.5;
 }
 
@@ -275,6 +278,8 @@
   font-weight: 400 !important;
   font-size: 14px !important;
   line-height: 1.5 !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .staff-action-row {

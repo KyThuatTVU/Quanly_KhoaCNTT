@@ -223,3 +223,96 @@ export function createCsrfOriginGuard(appConfig = config) {
 }
 
 export const csrfOriginGuard = createCsrfOriginGuard(config);
+
+// ── Server-Side Stored XSS Input Guard ────────────────────────────────────────
+const DANGEROUS_XSS_PATTERNS = [
+  /<\s*\/?\s*script\b/i,
+  /<\s*(iframe|object|embed|applet|svg|math|base|form|meta|link)\b/i,
+  /<[^>]*\bon[a-z]{2,}\s*=/i,
+  /\bon(error|load|click|mouseover|mouseenter|focus|blur|input|change|submit|toggle|animationstart|pointerenter)\s*=/i,
+  /\b(javascript|vbscript)\s*:/i,
+  /data\s*:\s*text\/html/i,
+  /\bsrcdoc\s*=/i
+];
+
+const ANY_HTML_TAG_PATTERN = /<\/?[a-z][a-z0-9-]*[\s/>]/i;
+
+const ADMIN_RICH_HTML_FIELDS = new Set([
+  'noi_dung_html',
+  'noi_dung',
+  'mo_ta',
+  'mo_ta_chi_tiet',
+  'gioi_thieu_nganh',
+  'co_hoi_phat_trien',
+  'noi_dung_day_du',
+  'tra_loi',
+  'description'
+]);
+
+/**
+ * Inspect a payload object recursively for Stored XSS payloads.
+ * @param {*} value
+ * @param {Object} opts
+ * @param {boolean} opts.allowRichHtmlFields - allow safe non-executable formatting HTML in whitelisted fields
+ * @param {string} opts.fieldName
+ * @returns {string|null} offending field name if blocked, otherwise null
+ */
+export function findUnsafeXssField(value, { allowRichHtmlFields = false, fieldName = '' } = {}, depth = 0) {
+  if (depth > 8 || value === null || value === undefined) return null;
+
+  if (typeof value === 'string') {
+    for (const pattern of DANGEROUS_XSS_PATTERNS) {
+      if (pattern.test(value)) {
+        return fieldName || 'payload';
+      }
+    }
+    const isRichField = allowRichHtmlFields && ADMIN_RICH_HTML_FIELDS.has(fieldName);
+    if (!isRichField && ANY_HTML_TAG_PATTERN.test(value)) {
+      return fieldName || 'payload';
+    }
+    return null;
+  }
+
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) {
+      const hit = findUnsafeXssField(value[i], { allowRichHtmlFields, fieldName }, depth + 1);
+      if (hit) return hit;
+    }
+    return null;
+  }
+
+  if (typeof value === 'object') {
+    for (const [key, val] of Object.entries(value)) {
+      const hit = findUnsafeXssField(val, { allowRichHtmlFields, fieldName: key }, depth + 1);
+      if (hit) return hit;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Express middleware blocking Stored XSS payloads on state-changing requests.
+ */
+export function createXssInputGuard({ allowRichHtmlFields = false } = {}) {
+  const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH']);
+
+  return function xssInputGuard(req, res, next) {
+    if (!WRITE_METHODS.has(req.method) || !req.body) return next();
+
+    const unsafeField = findUnsafeXssField(req.body, { allowRichHtmlFields });
+    if (unsafeField) {
+      return res.status(400).json({
+        success: false,
+        error: `Trường '${unsafeField}' chứa thẻ HTML hoặc mã kịch bản không hợp lệ (bị chặn để bảo vệ chống XSS).`,
+        message: `Trường '${unsafeField}' chứa thẻ HTML hoặc mã kịch bản không hợp lệ (bị chặn để bảo vệ chống XSS).`,
+        code: 'XSS_INPUT_BLOCKED'
+      });
+    }
+
+    return next();
+  };
+}
+
+export const lecturerXssGuard = createXssInputGuard({ allowRichHtmlFields: false });
+export const adminXssGuard    = createXssInputGuard({ allowRichHtmlFields: true });

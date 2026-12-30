@@ -24,7 +24,9 @@ import { notFoundHandler, globalErrorHandler } from './common/errors/errorHandle
 import {
   assertSafeProductionConfig,
   securityHeadersMiddleware,
-  csrfOriginGuard
+  csrfOriginGuard,
+  lecturerXssGuard,
+  adminXssGuard
 } from './common/utils/security.js';
 import logger              from './logs/winston.js';
 
@@ -133,14 +135,14 @@ app.use('/api/auth',                authApiLimiter, csrfOriginGuard);
 app.use('/',                        adminAuthRoutes);
 app.use('/api/auth/lecturer',       lecturerAuthRoutes);
 
-// Lecturer profile routes (cần đăng nhập GV + CSRF Origin Guard)
-app.use('/api/lecturer',            csrfOriginGuard, lecturerRoutes);
+// Lecturer profile routes (cần đăng nhập GV + CSRF Origin Guard + chặn Stored XSS)
+app.use('/api/lecturer',            csrfOriginGuard, lecturerXssGuard, lecturerRoutes);
 
 // Public read routes (không cần login, bảo vệ bởi cache phân tầng TTL và publicApiLimiter)
 app.use('/api/v1/public',           publicApiLimiter, publicRoutes);
 
-// Admin CRUD routes (BẢO VỆ bởi CSRF Origin Guard + requireAdmin middleware + RBAC)
-app.use('/api/v1/admin',            csrfOriginGuard, requireAdmin, adminRoutes);
+// Admin CRUD routes (BẢO VỆ bởi CSRF Origin Guard + requireAdmin middleware + RBAC + chặn Stored XSS)
+app.use('/api/v1/admin',            csrfOriginGuard, requireAdmin, adminXssGuard, adminRoutes);
 
 // Health-check (public)
 app.get('/', (_req, res) => {
