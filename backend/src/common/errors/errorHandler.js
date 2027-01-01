@@ -47,27 +47,25 @@ export function globalErrorHandler(err, req, res, next) {
     });
   }
 
-  if (process.env.NODE_ENV === 'development') {
-    // In development, expose stack trace cho các lỗi 500 thực sự
-    console.error('🔴 [ERROR]', err);
-    return res.status(statusCode).json({
-      success: false,
-      error: err.message,
-      stack: err.stack,
-      isOperational
-    });
-  }
-
-  // In production, hide internal details for non-operational errors
+  // Operational errors (validation, bad request, forbidden, etc.):
+  // Chỉ trả thông điệp an toàn, tuyệt đối KHÔNG trả stack trace / đường dẫn nội bộ ra HTTP response
   if (isOperational) {
+    if (process.env.NODE_ENV === 'development') {
+      console.warn(`⚠️ [${statusCode}] ${req.method} ${req.originalUrl} — ${err.message}`);
+    }
     return res.status(statusCode).json({
       success: false,
       error: err.message
     });
   }
 
-  // Unexpected programmer error: log only for status >= 500 and send generic message
-  console.error('🔴 [UNEXPECTED ERROR]', err.message);
+  // Unexpected programmer error: log chi tiết ở server (dev log full stack, prod log message)
+  // và chỉ trả thông báo chung cho client, không lộ stack trace hay đường dẫn server
+  if (process.env.NODE_ENV === 'development') {
+    console.error('🔴 [UNEXPECTED ERROR]', err);
+  } else {
+    console.error('🔴 [UNEXPECTED ERROR]', err.message);
+  }
   return res.status(500).json({
     success: false,
     error: 'Lỗi hệ thống nội bộ. Vui lòng thử lại sau.'

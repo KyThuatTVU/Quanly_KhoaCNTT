@@ -54,8 +54,8 @@ export const AdminAuthService = {
     return null;
   },
 
-  async loginWithGoogle(accountEmail = 'lamnn@tvu.edu.vn') {
-    // Không dùng flow mock nữa, redirect thẳng tới Google OAuth của backend
+  async loginWithGoogle() {
+    // Redirect thẳng tới Google OAuth của backend
     window.location.href = `${API_BASE}/auth/google`;
     return null;
   },

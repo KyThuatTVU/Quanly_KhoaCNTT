@@ -74,17 +74,9 @@ class AdminApp {
     const loginBtn = document.getElementById('btnGoogleSignIn');
     if (loginBtn) {
       loginBtn.addEventListener('click', () => {
-        this.handleLogin('lamnn@tvu.edu.vn');
+        this.handleLogin();
       });
     }
-
-    const demoItems = document.querySelectorAll('.demo-account-item');
-    demoItems.forEach(item => {
-      item.addEventListener('click', () => {
-        const email = item.getAttribute('data-email');
-        this.handleLogin(email);
-      });
-    });
 
     const logoutBtn = document.getElementById('btnLogoutAdmin');
     if (logoutBtn) {
@@ -96,8 +88,9 @@ class AdminApp {
     }
   }
 
-  async handleLogin(email) {
-    const user = await AdminAuthService.loginWithGoogle(email);
+  async handleLogin() {
+    const user = await AdminAuthService.loginWithGoogle();
+    if (!user) return;
     this.hideLoginOverlay();
     this.updateHeaderProfile(user);
     this.showToast(`Chào mừng ${user.ho_ten}! Đăng nhập thành công.`, 'success');

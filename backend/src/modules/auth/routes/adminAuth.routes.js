@@ -11,16 +11,17 @@ import {
 } from '../controllers/adminAuth.controller.js';
 import { requireAdmin }        from '../middleware/requireAdmin.js';
 
-const router = Router();
+// Bật strict + caseSensitive để chặn triệt để biến thể /auth/google/ hoặc /auth/Google (Defense-in-Depth với Nginx)
+const router = Router({ caseSensitive: true, strict: true });
 
 // Đã gỡ bỏ redirect công khai /admin và /admin-login để ẩn đường dẫn quản trị
 
 // ── Google OAuth Flow ──────────────────────────────────────────────────────────
-// GET /auth/google → Redirect đến Google
+// GET /auth/google → Redirect đến Google kèm tham số state chống Login CSRF
 router.get('/auth/google', AdminAuthController.initiateGoogleAuth);
 
-// GET /auth/google/callback → Google xác thực xong gọi về đây
-router.get('/auth/google/callback', (req, res, next) => {
+// GET /auth/google/callback → Xác minh state trước rồi mới xử lý Google OAuth callback
+router.get('/auth/google/callback', AdminAuthController.verifyOAuthState, (req, res, next) => {
   passport.authenticate('google', {
     callbackURL: getGoogleCallbackUrl(req)
   }, (err, user, info) => {

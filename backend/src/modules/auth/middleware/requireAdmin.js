@@ -4,7 +4,6 @@
  * Xác thực session Google OAuth, đồng thời đối chiếu trạng thái & quyền hạn
  * mới nhất từ DB (có cache ngắn 30s) để thu hồi tức thì nếu tài khoản bị khóa.
  */
-import config from '../../../config/index.js';
 import { AdminAuthService } from '../services/adminAuth.service.js';
 
 const adminProfileCache = new Map();
@@ -33,8 +32,7 @@ export async function requireAdmin(req, res, next) {
   if (!req.session || !req.session.adminUser) {
     return res.status(401).json({
       success: false,
-      message: 'Bạn chưa đăng nhập. Vui lòng đăng nhập bằng tài khoản Admin Google.',
-      redirectTo: config.frontend.adminLogin
+      message: 'Bạn chưa đăng nhập. Vui lòng đăng nhập bằng tài khoản Admin Google.'
     });
   }
 
@@ -51,8 +49,7 @@ export async function requireAdmin(req, res, next) {
       res.clearCookie('tvu.sid', { path: '/' });
       return res.status(403).json({
         success: false,
-        message: 'Tài khoản Admin đã bị khóa hoặc không còn hiệu lực.',
-        redirectTo: config.frontend.adminLogin
+        message: 'Tài khoản Admin đã bị khóa hoặc không còn hiệu lực.'
       });
     }
 

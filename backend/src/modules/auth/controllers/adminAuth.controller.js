@@ -4,9 +4,13 @@
  * Hardened: Session Regeneration (anti-Session Fixation), đúng tên cookie tvu.sid,
  * và escape URL an toàn khi redirect.
  */
+import crypto from 'crypto';
 import passport from 'passport';
 import { AdminAuthService } from '../services/adminAuth.service.js';
 import config from '../../../config/index.js';
+import { safeEqual } from '../../../common/utils/security.js';
+
+const OAUTH_STATE_TTL_MS = 10 * 60 * 1000; // 10 phút
 
 export function isLocalRequest(req) {
   const host = req.get('host') || '';
@@ -37,14 +41,66 @@ export const AdminAuthController = {
 
   /**
    * GET /auth/google
-   * Bắt đầu flow Google OAuth
+   * Bắt đầu flow Google OAuth kèm tham số state chống Login CSRF
    */
   initiateGoogleAuth(req, res, next) {
-    passport.authenticate('google', {
-      scope: ['profile', 'email'],
-      prompt: 'select_account',
-      callbackURL: getGoogleCallbackUrl(req)
-    })(req, res, next);
+    if (!req.session) {
+      console.error('[AdminAuth] Session middleware chưa sẵn sàng để tạo OAuth state.');
+      return res.redirect('/auth/google/failed?code=session_error');
+    }
+
+    const oauthState = crypto.randomBytes(32).toString('hex');
+    req.session.oauthState = {
+      value: oauthState,
+      expiresAt: Date.now() + OAUTH_STATE_TTL_MS
+    };
+
+    // Lưu session vào store (MySQL) trước khi redirect sang Google để tránh race condition ở Cluster mode
+    req.session.save((saveErr) => {
+      if (saveErr) {
+        console.error('[AdminAuth] Lỗi lưu OAuth state vào session:', saveErr);
+        return res.redirect('/auth/google/failed?code=session_error');
+      }
+
+      return passport.authenticate('google', {
+        scope: ['profile', 'email'],
+        prompt: 'select_account',
+        state: oauthState,
+        callbackURL: getGoogleCallbackUrl(req)
+      })(req, res, next);
+    });
+  },
+
+  /**
+   * Middleware xác minh tham số state trên /auth/google/callback (chống Login CSRF & Replay)
+   */
+  verifyOAuthState(req, res, next) {
+    const incomingState = typeof req.query?.state === 'string' ? req.query.state : '';
+    const storedState = req.session?.oauthState;
+
+    // Xóa state ngay lập tức (dùng 1 lần duy nhất)
+    if (req.session) {
+      delete req.session.oauthState;
+    }
+
+    const isValid = Boolean(
+      incomingState &&
+      storedState &&
+      typeof storedState.value === 'string' &&
+      Number.isFinite(storedState.expiresAt) &&
+      Date.now() <= storedState.expiresAt &&
+      safeEqual(incomingState, storedState.value)
+    );
+
+    if (!isValid) {
+      console.warn('⚠️ [GoogleAuth] Từ chối callback do tham số state thiếu, sai hoặc đã hết hạn.');
+      if (req.session) {
+        return req.session.save(() => res.redirect('/auth/google/failed?code=invalid_state'));
+      }
+      return res.redirect('/auth/google/failed?code=invalid_state');
+    }
+
+    return next();
   },
 
   /**
@@ -129,7 +185,7 @@ export const AdminAuthController = {
         secure: config.app.env === 'production',
         sameSite: config.app.env === 'production' ? 'lax' : false
       });
-      res.json({ success: true, message: 'Đăng xuất thành công.', redirectTo: config.frontend.adminLogin });
+      res.json({ success: true, message: 'Đăng xuất thành công.' });
     });
   },
 
@@ -152,7 +208,8 @@ export const AdminAuthController = {
       auth_failed:     'Xác thực thất bại. Vui lòng thử lại.',
       unauthorized:    'Tài khoản Google này không có quyền truy cập hệ thống quản trị.',
       session_error:   'Lỗi tạo phiên làm việc. Vui lòng thử lại.',
-      account_blocked: 'Tài khoản quản trị của bạn đã bị khóa.'
+      account_blocked: 'Tài khoản quản trị của bạn đã bị khóa.',
+      invalid_state:   'Phiên xác thực không hợp lệ hoặc đã hết hạn. Vui lòng quay lại và đăng nhập lại.'
     };
     const rawCode = String(req.query.code || '').trim();
     const msg = messages[rawCode] || messages.unauthorized;
